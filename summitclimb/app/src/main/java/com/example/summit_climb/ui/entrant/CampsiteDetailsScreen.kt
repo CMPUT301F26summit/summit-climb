@@ -74,6 +74,7 @@ import com.example.summit_climb.ui.lightBlue
 import com.example.summit_climb.ui.noLotteryGrey
 
 import com.example.summit_climb.ui.Routes
+import com.example.summit_climb.ui.AvailabilityCalendar
 /**
  * The entrant's campsite details screen (US 01.01.05, 01.01.06, 01.02.01, 01.02.02, 01.13.01).
  * Styled like the owner's details screen ([com.example.summit_climb.ui.owner.OwnerCampsiteDetails]) but with entrant actions:
@@ -512,25 +513,48 @@ fun AmenityBorder(amenity: AmenityIcon) {
 }
 
 /**
- * The availability calendar. Booked dates are highlighted.
- * The entrant can tap dates to look around; nothing is reserved from here.
- * @param campsite: campsite whose booked dates to show.
+ * The availability calendar
+ * Booked dates are green and dates the owner opened are dark blue.
+ * nothing is reserved from here.
+ * @param campsite: campsite whose booked and available dates to show.
  */
 @Composable
 fun AvailabilitySection(campsite: Campsite) {
     var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
 
+    // turn the saved "yyyy-MM-dd" texts into dates
     val bookedDates = remember(campsite.bookedDates) {
-        campsite.bookedDates
-            .mapNotNull { dateText -> runCatching { LocalDate.parse(dateText) }.getOrNull() }
-            .toSet()
+        toLocalDates(campsite.bookedDates)
+    }
+    val availableDates = remember(campsite.availableDates) {
+        toLocalDates(campsite.availableDates)
     }
 
-    //AvailabilityCalendar(
-        //bookedDates = bookedDates,
-        //selectedDate = selectedDate,
-        //onDateSelected = { date -> selectedDate = date }
-    //)
+    // draw calendar
+    Box(modifier = Modifier.testTag(CampsiteDetailsTags.CALENDAR)) {
+        AvailabilityCalendar(
+            bookedDates = bookedDates,
+            selectedDate = selectedDate,
+            onDateSelected = { date -> selectedDate = date },
+            ownerDates = availableDates
+        )
+    }
+}
+
+/**
+ * Turns saved date texts into dates.
+ * @param dateTexts: dates as `yyyy-MM-dd`
+ * @return dates that could be read.
+ */
+fun toLocalDates(dateTexts: List<String>): Set<LocalDate> {
+    val dates = mutableSetOf<LocalDate>()
+    for (dateText in dateTexts) {
+        val date = runCatching { LocalDate.parse(dateText) }.getOrNull()
+        if (date != null) {
+            dates.add(date)
+        }
+    }
+    return dates
 }
 
 /**
@@ -591,34 +615,7 @@ fun LotterySection(
     }
 }
 
-/**
- * Five tappable stars. Tapping the 4th star fills stars 1–4 and reports 4.
- * @param onRateClick: called with the star value (1 to 5).
-@Composable
-fun StarRatingRow(onRateClick: (Int) -> Unit) {
-    var chosenStars by remember { mutableIntStateOf(0) }
 
-    Row {
-        for (stars in 1..5) {
-            val isFilled = stars <= chosenStars
-            val starIcon = if (isFilled) Icons.Filled.Star else Icons.Outlined.StarBorder
-            IconButton(
-                onClick = {
-                    chosenStars = stars
-                    onRateClick(stars)
-                },
-                modifier = Modifier.testTag(CampsiteDetailsTags.star(stars))
-            ) {
-                Icon(
-                    imageVector = starIcon,
-                    contentDescription = "$stars star",
-                    tint = charcoal
-                )
-            }
-        }
-    }
-}
-*/
 
 /**
  * Describes how full the waitlist is.
@@ -657,6 +654,7 @@ object CampsiteDetailsTags {
     const val BACK_BUTTON = "backButton"
     const val JOIN_BUTTON = "joinButton"
     const val LEAVE_BUTTON = "leaveButton"
+    const val CALENDAR = "availabilityCalendar"
 
     /**
      * Tag of one rating star.

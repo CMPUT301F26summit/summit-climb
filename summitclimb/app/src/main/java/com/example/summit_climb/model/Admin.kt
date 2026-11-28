@@ -12,6 +12,7 @@ package com.example.summit_climb.model
  * @param reservations: reservations the user has made.
  * @param listings: campsites the user has listed.
  * @param flagged: admin flagging users who break guidelines as true.
+ * @param flagReasons: what is missing from the profile right now
  */
 data class AdminProfileView(
     val id: String,
@@ -22,5 +23,6 @@ data class AdminProfileView(
     val activeProfile: Boolean,
     val reservations: Int,
     val listings: Int,
-    val flagged: Boolean = false
+    val flagged: Boolean = false,
+    val flagReasons: List<String> = emptyList()
 )

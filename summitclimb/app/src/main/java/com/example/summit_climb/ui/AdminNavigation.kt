@@ -30,6 +30,7 @@ import com.example.summit_climb.data.UserRepository
 import com.example.summit_climb.model.AdminProfileView
 import com.example.summit_climb.ui.admin.AdminCampsiteView
 import com.example.summit_climb.ui.admin.AdminBookingView
+import com.example.summit_climb.ui.admin.AdminCampsitesScreen
 import com.example.summit_climb.ui.admin.AdminDashboardScreen
 import com.example.summit_climb.ui.admin.AdminImageType
 import com.example.summit_climb.ui.admin.AdminLogsScreen
@@ -40,6 +41,7 @@ import com.example.summit_climb.controller.ConversationController
 import com.example.summit_climb.ui.admin.AdminConversationDetailsScreen
 import com.example.summit_climb.service.ImageService
 import com.example.summit_climb.model.Notification
+import android.util.Log
 
 private const val ADMIN_NOTIFICATION_DETAILS = "adminNotificationDetails"
 private const val ADMIN_CONVERSATION_DETAILS = "adminConversationDetails"
@@ -49,6 +51,7 @@ private const val ADMIN_CONVERSATION_DETAILS = "adminConversationDetails"
  * Main navigation for the admin section, starting at the admin dashboard.
  * An admin can open the campsite management, profile management
  * and logs screens.
+ * Every time the admin logs in, [AdminController.runFlagging] flags users and campsites that are missing info.
  *
  * @param onExitAdmin Called when the admin leaves the dashboard.
  * @param campsiteRepository Repository used to access campsite data.
@@ -64,7 +67,12 @@ fun AdminNavigation(
 ) {
     val navController = rememberNavController()
     val imageService = remember { ImageService() }
-    val controller = remember { AdminController() }
+    val controller = remember {
+        AdminController(
+            campsiteRepository = campsiteRepository,
+            userRepository = userRepository
+        )
+    }
     val conversationController = remember {ConversationController()}
     var messages by remember { mutableStateOf<List<Notification>>(emptyList())}
     var selectedConversation by remember {mutableStateOf<List<Notification>>(emptyList())}
@@ -83,6 +91,17 @@ fun AdminNavigation(
 
         controller.checkAdmin { isAdmin ->
             if (isAdmin) {
+                // Admin login: flag users and campsites that are missing info
+                controller.runFlagging(
+                    onDone = { result ->
+                        Log.d(
+                            "AdminFlagging",
+                            "Flagged ${result.usersFlagged} users and ${result.campsitesFlagged} campsites"
+                        )
+                    },
+                    onError = { error -> Log.e("AdminFlagging", "Flagging failed", error) }
+                )
+
                 stopUpdating = controller.updateProfiles(
                     onProfiles = {
                         profiles = it
@@ -114,9 +133,9 @@ fun AdminNavigation(
         }
 
         composable(Routes.ADMIN_CAMPSITES) {
-            AdminPlaceholder(
-                title = "Manage Campsites",
-                onBack = { navController.popBackStack() }
+            AdminCampsitesScreen(
+                navController = navController,
+                controller = controller
             )
         }
 
@@ -178,7 +197,8 @@ fun AdminNavigation(
                         controller.setActive(profile, active) { errorMessage = it.message ?: "Update failed" }
                     },
                     onRemoveOwner = {
-                        controller.setActive(profile, false) { errorMessage = it.message ?: "Update failed" }
+                        // deletes owner's listings, which also removes their OWNER role
+                        controller.removeOwner(profile)
                     },
                     onSuspend = {
                         controller.setActive(profile, false) { errorMessage = it.message ?: "Update failed" }

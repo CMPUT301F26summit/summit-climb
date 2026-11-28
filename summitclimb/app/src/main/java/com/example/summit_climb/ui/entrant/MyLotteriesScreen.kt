@@ -48,6 +48,10 @@ import com.example.summit_climb.ui.greyBlue
 import com.example.summit_climb.ui.lightBlue
 import com.example.summit_climb.ui.theme.screenBackground
 import com.google.firebase.annotations.concurrent.Background
+import androidx.navigation.NavController
+import com.example.summit_climb.controller.CampsiteSearchController
+import com.example.summit_climb.controller.EntrantLotteryController
+import com.example.summit_climb.ui.Routes
 import com.example.summit_climb.model.Lottery
 import com.example.summit_climb.model.WaitlistEntry
 import com.example.summit_climb.model.WaitlistResult
@@ -64,7 +68,95 @@ import java.util.Locale
  * Leaving, declining or reserving removes the lottery from the list (reserved ones show in My Reservations).
  * After leaving, a short message shows at the top and disappears by itself.
  * Opened from the bottom bar's Lotteries button and from lottery notifications.
+ * [MyLotteriesScreen] gets the entrant's lotteries from [EntrantLotteryController] and leaves through it.
  */
+
+/**
+ * My Lotteries screen.
+ * load the entrant's waitlist entries then turn each entry into a card(Pending, Won or Lost).
+ * Confirm Reservation opens reservation screen.
+ *
+ * @param navController: used by Confirm Reservation.
+ * @param lotteryController: loads  entrant's lotteries and leaves them.
+ * @param searchController: gives each card its campsite's name and location.
+ */
+@Composable
+fun MyLotteriesScreen(
+    navController: NavController,
+    lotteryController: EntrantLotteryController,
+    searchController: CampsiteSearchController
+) {
+    // the entrant's waitlist entries from Firestore
+    var myEntries by remember { mutableStateOf<List<WaitlistEntry>>(emptyList()) }
+    var message by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        lotteryController.getMyLotteries { entries -> myEntries = entries }
+    }
+
+    // one card per entry that is still Pending, Won or Lost.
+    val lotteries = myLotteryCards(myEntries, lotteryController, searchController)
+
+    MyLotteriesContent(
+        lotteries = lotteries,
+        message = message,
+        onMessageShown = { message = "" },
+        onLeave = { lotteryId ->
+            // Step 3: leave
+            val lottery = lotteryController.getLottery(lotteryId)
+            val entry = myEntries.find { it.lotteryId == lotteryId }
+            val campsiteName = lotteries.find { it.lotteryId == lotteryId }?.campsiteName ?: ""
+
+            if (lottery != null && entry != null) {
+                lotteryController.leaveLottery(lottery, entry) { problem ->
+                    if (problem == null) {
+                        myEntries = myEntries.filter { it.lotteryId != lotteryId }
+                        message = MyLotteriesText.left(campsiteName)
+                    } else {
+                        message = problem
+                    }
+                }
+            }
+        },
+        onConfirmReservation = { navController.navigate(Routes.RESERVATION) }
+    )
+}
+
+/**
+ * Builds cards for entrant's entries.
+ * Entries whose lottery isn't loaded (or was deleted) are skipped and so are
+ * DECLINED and RESERVED entries (see [lotteryCardFor]).
+ *
+ * @param myEntries: entrant's waitlist entries.
+ * @param lotteryController: finds each entry's lottery.
+ * @param searchController: finds each lottery's campsite.
+ * @return cards to show.
+ */
+fun myLotteryCards(
+    myEntries: List<WaitlistEntry>,
+    lotteryController: EntrantLotteryController,
+    searchController: CampsiteSearchController
+): List<LotteryUiItem> {
+    val cards = mutableListOf<LotteryUiItem>()
+
+    for (entry in myEntries) {
+        val lottery = lotteryController.getLottery(entry.lotteryId) ?: continue
+
+        val campsiteId = lottery.campsiteIds.firstOrNull()
+        val campsite = if (campsiteId == null) null else searchController.campsiteDetails(campsiteId)
+
+        val card = lotteryCardFor(
+            entry = entry,
+            lottery = lottery,
+            campsiteName = campsite?.name ?: "Unknown campsite",
+            location = campsite?.location ?: ""
+        )
+        if (card != null) {
+            cards.add(card)
+        }
+    }
+    return cards
+}
 
 
 

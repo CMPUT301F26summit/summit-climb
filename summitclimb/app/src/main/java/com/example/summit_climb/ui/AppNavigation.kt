@@ -49,7 +49,6 @@ import com.example.summit_climb.data.UserRepository
 import com.example.summit_climb.model.ListingStatus
 import com.example.summit_climb.data.SampleData
 import androidx.compose.runtime.LaunchedEffect
-import com.example.summit_climb.ui.entrant.MyLotteriesText
 import com.example.summit_climb.ui.entrant.LotteryUiItem
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -61,9 +60,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.summit_climb.controller.NotificationController
 import com.example.summit_climb.controller.OwnerLotteryController
 import com.example.summit_climb.controller.OwnerNotificationController
-import com.example.summit_climb.ui.entrant.MyLotteriesContent
+import com.example.summit_climb.ui.entrant.MyLotteriesScreen
 import com.example.summit_climb.ui.entrant.MyReservationsText
-import com.example.summit_climb.model.WaitlistEntry
 import com.example.summit_climb.model.WaitlistResult
 import com.example.summit_climb.ui.entrant.NotificationsScreen
 import com.example.summit_climb.ui.owner.WaitlistScreen
@@ -88,7 +86,6 @@ import com.example.summit_climb.model.Notification
 import com.example.summit_climb.model.NotificationType
 import com.example.summit_climb.ui.owner.OwnerReservationDetailsScreen
 import com.example.summit_climb.controller.ConversationController
-import com.example.summit_climb.ui.entrant.lotteryCardFor
 
 val campsiteIdArgs = listOf(
     navArgument(Routes.CAMPSITE_ID_ARG) { type = NavType.StringType }
@@ -104,7 +101,7 @@ fun NavBackStackEntry.campsiteId(): String {
  * The app opens on the campsite list.
  *
  * @param searchController: passed to campsite list and details screens.
- * @param lotteryController: passed to campsite details screen.
+ * @param lotteryController: passed to campsite details and My Lotteries screens.
  * @param currentUserId: [com.example.summit_climb.model.User.userId] of person using the app.
  */
 @Composable
@@ -275,51 +272,11 @@ fun AppNavigation(
                 )
             }
 
-            // testS
             composable(Routes.MY_LOTTERIES) {
-                // the user's waitlist entries, loaded from Firestore
-                var myEntries by remember(currentUserId) {
-                    mutableStateOf<List<WaitlistEntry>>(emptyList())
-                }
-                var message by remember { mutableStateOf("") }
-
-                LaunchedEffect(currentUserId) {
-                    lotteryController.getMyLotteries { entries -> myEntries = entries }
-                }
-
-                // one card per entry that is still Pending, Won or Lost
-                val lotteries = myEntries.mapNotNull { entry ->
-                    val lottery = lotteryController.getLottery(entry.lotteryId) ?: return@mapNotNull null
-                    val campsite = lottery.campsiteIds.firstOrNull()?.let { searchController.campsiteDetails(it) }
-                    lotteryCardFor(
-                        entry = entry,
-                        lottery = lottery,
-                        campsiteName = campsite?.name ?: "Unknown campsite",
-                        location = campsite?.location ?: ""
-                    )
-                }
-
-                MyLotteriesContent(
-                    lotteries = lotteries,
-                    message = message,
-                    onMessageShown = { message = "" },
-                    onLeave = { id ->
-                        val lottery = lotteryController.getLottery(id)
-                        val entry = myEntries.find { it.lotteryId == id }
-                        val name = lotteries.find { it.lotteryId == id }?.campsiteName ?: ""
-
-                        if (lottery != null && entry != null) {
-                            lotteryController.leaveLottery(lottery, entry) { problem ->
-                                if (problem == null) {
-                                    myEntries = myEntries.filter { it.lotteryId != id }
-                                    message = MyLotteriesText.left(name)
-                                } else {
-                                    message = problem
-                                }
-                            }
-                        }
-                    },
-                    onConfirmReservation = { navController.navigate(Routes.RESERVATION) }
+                MyLotteriesScreen(
+                    navController = navController,
+                    lotteryController = lotteryController,
+                    searchController = searchController
                 )
             }
 
@@ -865,8 +822,8 @@ fun AppNavigation(
                         rulesAccepted = selected.rulesAccepted,
                         onBackClick = {navController.popBackStack()},
                         onConversationClick = { navController.navigate(
-                                Routes.conversation(selected.campsiteId, selected.entrantId)
-                            )
+                            Routes.conversation(selected.campsiteId, selected.entrantId)
+                        )
                         },
 
                         onMessageClick = { message ->
@@ -985,8 +942,8 @@ fun AppNavigation(
                     recipientId.isBlank() ||
                     (
                             currentUserId != campsite.ownerId &&
-                            recipientId != campsite.ownerId &&
-                            recipientId != currentUserId
+                                    recipientId != campsite.ownerId &&
+                                    recipientId != currentUserId
                             )
                 ) {
                     Text("Conversation unavailable")
