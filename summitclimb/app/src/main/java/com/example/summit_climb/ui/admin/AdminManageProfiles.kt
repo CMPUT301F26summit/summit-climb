@@ -70,9 +70,11 @@ private enum class StatusFilter(val label: String) {
  * The admin's list of all user profiles, active and deactivated.
  * An admin can search by name or email and filter by status,
  * show only flagged profiles, and use the menu on each card to open, flag or deactivate a profile.
+ * A flagged card says what is missing (no name, email or phone), found by AdminFlagging when admin logged in.
  *
  * @param navController: navigation for the back button.
  * @param profiles: profiles on firebase
+ * @param errorMessage: shown in red under title when loading or saving failed. `null` shows nothing.
  * @param profileClicked: called when the admin opens a profile from the card menu.
  * @param onStatusChange: called with the profile and its new active state when an admin deactivates or reactivates it.
  * @param onFlagChange: called with the profile and its new flagged state when an admin flags or unflags it.
@@ -131,7 +133,7 @@ fun AdminProfilesScreen(
                 Text(
                     text = "Search profile by name or email",
                     color = Color.Gray
-            )},
+                )},
             leadingIcon = {
                 Icon(Icons.Default.Search,
                     contentDescription = null,
@@ -167,9 +169,9 @@ fun AdminProfilesScreen(
                         when (index) {
                             0 -> StatusFilter.ALL
                             1 -> StatusFilter.ACTIVE
-                        else
-                            -> StatusFilter.DEACTIVATED
-                    }
+                            else
+                                -> StatusFilter.DEACTIVATED
+                        }
                 }
             )
 
@@ -195,6 +197,16 @@ fun AdminProfilesScreen(
                     fontSize = 14.sp
                 )
             }
+        }
+
+        if (errorMessage != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = errorMessage,
+                color = Color.Red,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(start = 4.dp)
+            )
         }
 
         Spacer(Modifier.height(8.dp))
@@ -363,6 +375,15 @@ private fun ProfileRow(
                             )
                         }
                     }
+                    // why  profile is flagged
+                    if (profile.flagged) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = profileFlagText(profile.flagReasons),
+                            fontSize = 12.sp,
+                            color = Color.Red
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
                 }
             }
@@ -400,13 +421,13 @@ private fun ProfileRow(
 
             Text(
                 text = "${profile.reservations} ${
-                    if (profile.reservations == 1) 
-                        "Reservation" 
+                    if (profile.reservations == 1)
+                        "Reservation"
                     else "Reservations"
                 }" + " • ${profile.listings} ${
-                    if (profile.listings == 1) 
-                        "Listing" 
-                    else 
+                    if (profile.listings == 1)
+                        "Listing"
+                    else
                         "Listings"}",
                 fontSize = 13.sp,
                 color = charcoal,
@@ -442,4 +463,15 @@ private fun StatusBubble(
             color = textColor
         )
     }
+}
+/**
+ * The red flagged profile card.
+ * @param reasons: what the profile is missing, from AdminFlagging
+ * @return "Flagged: reason"
+ */
+fun profileFlagText(reasons: List<String>): String {
+    if (reasons.isEmpty()) {
+        return "Flagged: nothing is missing now"
+    }
+    return "Flagged: " + reasons.joinToString(", ")
 }

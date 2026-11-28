@@ -67,6 +67,7 @@ import com.example.summit_climb.ui.charcoal
 import com.example.summit_climb.ui.greyBlue
 import com.example.summit_climb.ui.theme.screenBackground
 import java.util.Locale
+import java.time.LocalDate
 import android.widget.Toast
 import android.util.Log
 import androidx.compose.material.icons.filled.Email
@@ -74,8 +75,12 @@ import androidx.compose.material.icons.filled.Email
 
 /**
  * The entrant's campsite list screen (Home).
- * Tapping the search box shows the filters (location, start, end, guests) and a Search button.
+ * Tapping the search box shows the filters (location, start, end, guests) with a Search
+ * and a Cancel button.
  * Pressing Search runs the search and hides the filters again.
+ * Pressing Cancel hides the filters and buttons without searching
+ * If a date is not `YYYY-MM-DD` or end is before the start, a red message shows
+ * under filters and Search does nothing until it is fixed.
  * The list only changes when the user presses Search, not while they type.
  * Tapping a campsite opens its details
  *
@@ -97,6 +102,9 @@ fun CampsiteListScreen(
 
     // true while the filter fields and Search button are showing
     var showFilters by remember { mutableStateOf(false) }
+
+    // red message about the dates, set when Search is pressed with bad dates
+    var dateError by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
     val qrService = remember { QRCodeService() }
@@ -163,12 +171,28 @@ fun CampsiteListScreen(
         keyword = keyword,
         onKeywordChange = { keyword = it },
         filter = filter,
-        onFilterChange = { filter = it },
+        onFilterChange = {
+            filter = it
+            dateError = null   // hide the old message while the user fixes the dates
+        },
+        dateError = dateError,
         showFilters = showFilters,
         onSearchBoxTapped = { showFilters = true },
         onSearchClick = {
-            searchedKeyword = keyword
-            searchedFilter = filter
+            // Only search when dates make sense. Otherwise filters stay open and show red date message.
+            val dateProblem = dateFilterError(filter)
+            dateError = dateProblem
+            if (dateProblem == null) {
+                searchedKeyword = keyword
+                searchedFilter = filter
+                showFilters = false
+            }
+        },
+        onCancelClick = {
+            // Throw what was typed since the last search and close  filters.
+            keyword = searchedKeyword
+            filter = searchedFilter
+            dateError = null
             showFilters = false
         },
         campsites = campsites,
@@ -254,9 +278,11 @@ fun CampsiteListScreen(
  * @param onKeywordChange: called with new text when the user types in search box.
  * @param filter: location, date range and number of guests user has typed.
  * @param onFilterChange: called with updated filter when user changes a filter field.
+ * @param dateError: red message about the dates
  * @param showFilters: `true` to show filter fields and Search button.
  * @param onSearchBoxTapped: called when user taps search box.
  * @param onSearchClick: called when user presses Search.
+ * @param onCancelClick: called when user presses Cancel next to Search.
  * @param campsites: campsites to list.
  * @param onCampsiteClick: called with campsite the user tapped.
  * @param onScanClick: called when user taps the QR scan button.
@@ -270,9 +296,11 @@ fun CampsiteListContent(
     onKeywordChange: (String) -> Unit,
     filter: CampsiteFilter,
     onFilterChange: (CampsiteFilter) -> Unit,
+    dateError: String? = null,
     showFilters: Boolean,
     onSearchBoxTapped: () -> Unit,
     onSearchClick: () -> Unit,
+    onCancelClick: () -> Unit = {},
     campsites: List<Campsite>,
     onCampsiteClick: (Campsite) -> Unit,
     onScanClick: () -> Unit,
@@ -285,6 +313,11 @@ fun CampsiteListContent(
     val runSearch = {
         focusManager.clearFocus()
         onSearchClick()
+    }
+    // Closes filters.
+    val cancelSearch = {
+        focusManager.clearFocus()
+        onCancelClick()
     }
 
     Box(
@@ -332,7 +365,9 @@ fun CampsiteListContent(
                 FilterFields(
                     filter = filter,
                     onFilterChange = onFilterChange,
-                    onSearchClick = runSearch
+                    onSearchClick = runSearch,
+                    onCancelClick = cancelSearch,
+                    dateError = dateError
                 )
             }
 
@@ -402,7 +437,7 @@ fun CampsiteListHeader(
     onNotificationsClick: () -> Unit,
     onBackClick: () -> Unit = {},
     onMessagesClick: () -> Unit = {}
-    ){
+){
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -520,17 +555,21 @@ fun SearchRow(
 }
 
 /**
- * The filter fields and Search button, shown only while user is searching.
+ * Search and Cancel buttons shown only while user is searching.
  *
  * @param filter: location, date range and number of guests user has typed.
  * @param onFilterChange: called with updated filter when user changes a field.
  * @param onSearchClick: called when user presses Search.
+ * @param onCancelClick: called when user presses Cancel.
+ * @param dateError: red message about the dates
  */
 @Composable
 fun FilterFields(
     filter: CampsiteFilter,
     onFilterChange: (CampsiteFilter) -> Unit,
-    onSearchClick: () -> Unit
+    onSearchClick: () -> Unit,
+    onCancelClick: () -> Unit = {},
+    dateError: String? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
@@ -608,18 +647,94 @@ fun FilterFields(
                 unfocusedTextColor = charcoal
             )
         )
-        Button(
-            onClick = onSearchClick,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = greyBlue,
-                contentColor = Color.Black
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(CampsiteListTags.SEARCH_BUTTON)
-        ) {
-            Text(CampsiteListText.SEARCH_BUTTON)
+        // red message when a date is wrong
+        if (dateError != null) {
+            Text(
+                text = dateError,
+                color = Color.Red,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .testTag(CampsiteListTags.DATE_ERROR)
+            )
         }
+
+        // Search and Cancel
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = onSearchClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = greyBlue,
+                    contentColor = Color.Black
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag(CampsiteListTags.SEARCH_BUTTON)
+            ) {
+                Text(CampsiteListText.SEARCH_BUTTON)
+            }
+            Button(
+                onClick = onCancelClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White,
+                    contentColor = Color.Black
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag(CampsiteListTags.CANCEL_BUTTON)
+            ) {
+                Text(CampsiteListText.CANCEL_BUTTON)
+            }
+        }
+    }
+}
+
+/**
+ * Checks the dates typed in the filter.
+ *
+ * @param filter: what the user typed.
+ * @return the problem to show, or `null` if the dates are fine.
+ */
+fun dateFilterError(filter: CampsiteFilter): String? {
+    val startText = filter.startDate.trim()
+    val endText = filter.endDate.trim()
+
+    // no dates at all is fine
+    if (startText.isEmpty() && endText.isEmpty()) {
+        return null
+    }
+
+    //  an end date needs a start date
+    if (startText.isEmpty()) {
+        return CampsiteListText.START_DATE_NEEDED
+    }
+
+    //both dates must be real YYYY-MM-DD dates
+    val start = parseFilterDate(startText) ?: return CampsiteListText.DATE_FORMAT
+    if (endText.isEmpty()) {
+        return null
+    }
+    val end = parseFilterDate(endText) ?: return CampsiteListText.DATE_FORMAT
+
+    // Step 4: the end can't be before the start
+    if (end.isBefore(start)) {
+        return CampsiteListText.END_BEFORE_START
+    }
+    return null
+}
+
+/**
+ * Reads one `YYYY-MM-DD` date.
+ * @return date or `null`
+ */
+private fun parseFilterDate(text: String): LocalDate? {
+    return try {
+        LocalDate.parse(text)
+    } catch (e: Exception) {
+        null
     }
 }
 
@@ -646,6 +761,14 @@ object CampsiteListText {
     // Label of button that runs the search.
     const val SEARCH_BUTTON = "Search"
 
+    // Label of button that closes the filters without searching.
+    const val CANCEL_BUTTON = "Cancel"
+
+    // Red messages under filters when a date is wrong.
+    const val DATE_FORMAT = "Dates must look like 2026-12-01 (YYYY-MM-DD)."
+    const val START_DATE_NEEDED = "Enter a start date too."
+    const val END_BEFORE_START = "The end date can't be before the start date."
+
     // Read by screen readers
     const val NOTIFICATIONS = "Notifications"
     const val SCAN_QR = "Scan QR code"
@@ -664,6 +787,8 @@ object CampsiteListTags {
     const val END_DATE_INPUT = "endDateInput"
     const val GUESTS_INPUT = "guestsInput"
     const val SEARCH_BUTTON = "searchButton"
+    const val CANCEL_BUTTON = "cancelButton"
+    const val DATE_ERROR = "dateError"
 
     /**
      * Tag of one campsite's card in list.

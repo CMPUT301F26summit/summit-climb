@@ -15,15 +15,7 @@ import com.google.firebase.firestore.FieldValue
  * Each document's ID is the user's device based User.userId.
  * A snapshot listener keeps users up to date for the admin screens.
  *
- * Example:
- * ```
- * val deviceId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
- * userRepository.getOrCreateUser(deviceId) { user ->
- *     println("Hello ${user.name}")
- * }
- * ```
- *
- * @param lotteryRepository: used to remove a user's waitlist entries when the user is deleted.
+ * @param db: the Firestore database to read from and write to.
  * @constructor Connects to the `users` collection and starts listening for changes.
  */
 class UserRepository(private val db: FirebaseFirestore = FirebaseFirestore.getInstance()) {
@@ -142,46 +134,111 @@ class UserRepository(private val db: FirebaseFirestore = FirebaseFirestore.getIn
     }
 
     /**
-     * Deletes the user along with their waitlist entries and profile image.
-     * Entrants use this to delete their own profile. Admin can use it to delete a user.
-     * @param user: user to be deleted.
+     * Deletes the user and everything that belongs to them.
+     * Entrants use this to delete their own profile. Admins can use it to remove a user.
      *
-     **/
-    fun deleteUser(user: User) {
-        val lotteryRepository = FirestoreLotteryRepository(db)
-        val campsiteRepository = CampsiteRepository()
-        val imageService = ImageService()
-
-        lotteryRepository.entriesFor(user.userId) { entries ->
-            for (entry in entries) {
-                lotteryRepository.leave(
-                    entry.lotteryId,
-                    entry.entrantId,
-                    onSuccess = { Log.d("DeleteUser", "Left ${entry.lotteryId}") },
-                    onFailure = { e ->
-                        Log.e(
-                            "DeleteUser",
-                            "Error leaving: ${entry.lotteryId}",
-                            e
-                        )
-                    })
-            }
+     * @param user: user to be deleted.
+     * @param onDone: called with `true` once the user document is deleted, `false` if it failed.
+     */
+    fun deleteUser(user: User, onDone: (Boolean) -> Unit = {}) {
+        val userId = user.userId
+        if (userId.isBlank()) {
+            onDone(false)
+            return
         }
 
-        for (campsite in campsiteRepository.campsite) {
-            if (campsite.ownerId == user.userId) {
-                if (campsite.promoImageUrl.isNotBlank()) {
-                    imageService.delete(campsite.promoImageUrl)
+        removeFromWaitlists(userId)
+        deleteOwnedCampsites(userId)
+        deleteOwnedLotteries(userId)
+        deleteReservations(userId)
+        ImageService().delete(user.profileImageUrl)
+
+        userRef.document(userId).delete()
+            .addOnSuccessListener { onDone(true) }
+            .addOnFailureListener { error ->
+                Log.e("DeleteUser", "Failed to delete user $userId", error)
+                onDone(false)
+            }
+    }
+
+    /**
+     * Deletes the user's entry from every lottery waitlist and lowers that lottery's
+     * entrantCount by one. Works even after registration has closed
+     * @param userId: user being deleted.
+     */
+    private fun removeFromWaitlists(userId: String) {
+        db.collectionGroup("entries")
+            .whereEqualTo("entrantId", userId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                for (entryDoc in snapshot.documents) {
+                    // entries live at lotteries/{lotteryId}/entries/{entrantId}
+                    val lotteryDoc = entryDoc.reference.parent.parent
+
+                    entryDoc.reference.delete()
+                    lotteryDoc?.update("entrantCount", FieldValue.increment(-1L))
                 }
-                campsiteRepository.deleteListing(campsite.id)
             }
-        }
+            .addOnFailureListener { error ->
+                Log.e("DeleteUser", "Couldn't remove $userId from waitlists", error)
+            }
+    }
 
-        CampsiteRepository().deleteListing(user.userId)
+    /**
+     * Deletes every campsite user owns with its promo image.
+     * @param userId: user being deleted.
+     */
+    private fun deleteOwnedCampsites(userId: String) {
+        val imageService = ImageService()
+        db.collection("campsites")
+            .whereEqualTo("ownerId", userId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                for (campsiteDoc in snapshot.documents) {
+                    val imageUrl = campsiteDoc.getString("promoImageUrl") ?: ""
+                    imageService.delete(imageUrl)
+                    campsiteDoc.reference.delete()
+                }
+            }
+            .addOnFailureListener { error ->
+                Log.e("DeleteUser", "Couldn't delete campsites of $userId", error)
+            }
+    }
 
-        imageService.delete(user.profileImageUrl)
+    /**
+     * Deletes every lottery the user runs as an owner.
+     * @param userId: user being deleted.
+     */
+    private fun deleteOwnedLotteries(userId: String) {
+        db.collection("lotteries")
+            .whereEqualTo("ownerId", userId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                for (lotteryDoc in snapshot.documents) {
+                    lotteryDoc.reference.delete()
+                }
+            }
+            .addOnFailureListener { error ->
+                Log.e("DeleteUser", "Couldn't delete lotteries of $userId", error)
+            }
+    }
 
-        userRef.document(user.userId).delete()
+    /**
+     * Deletes every reservation the user made.
+     * @param userId: user being deleted.
+     */
+    private fun deleteReservations(userId: String) {
+        db.collection("reservations")
+            .whereEqualTo("entrantId", userId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                for (reservationDoc in snapshot.documents) {
+                    reservationDoc.reference.delete()
+                }
+            }
+            .addOnFailureListener { error ->
+                Log.e("DeleteUser", "Couldn't delete reservations of $userId", error)
+            }
     }
 
     /**

@@ -126,7 +126,11 @@ class ProfileController(
             return
         }
 
-        repository.deleteUser(user)
+        repository.deleteUser(user) { deleted ->
+            if (!deleted) {
+                onFailure(Exception("Couldn't delete your profile. Please try again."))
+            }
+        }
         currentUser = null
         name = ""
         email = ""

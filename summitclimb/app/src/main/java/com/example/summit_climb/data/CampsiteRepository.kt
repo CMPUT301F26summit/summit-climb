@@ -181,15 +181,124 @@ class CampsiteRepository {
      * @param campsiteId: campsite to update.
      * @param status: new listing status.
      * @param adminNotes: admin's notes(replaces any old notes).
+     * @param onDone: called with `true` if the change was saved, `false` if it failed.
      */
-    fun updateListingStatus(campsiteId: String, status: ListingStatus, adminNotes: String) {
+    fun updateListingStatus(
+        campsiteId: String,
+        status: ListingStatus,
+        adminNotes: String,
+        onDone: (Boolean) -> Unit = {}
+    ) {
         val ref = campRef.document(campsiteId)
         ref.update("listingStatus", status.name, "adminNotes", adminNotes)
             .addOnSuccessListener {
                 ref.get().addOnSuccessListener { doc ->
                     campStatusCheck(doc.getString("ownerId") ?: "")
                 }
+                onDone(true)
             }
+            .addOnFailureListener { error ->
+                Log.e("CampsiteRepository", "Failed to change listing status", error)
+                onDone(false)
+            }
+    }
+
+    /**
+     * Loads every campsite once (no live updates), whatever its listing status.
+     * AdminFlagging uses this when an admin logs in because [campsite] might not have loaded yet.
+     *
+     * @param onResult: called with every campsite.
+     * @param onError: called if the campsites can't be read.
+     */
+    fun loadAllCampsites(
+        onResult: (List<Campsite>) -> Unit,
+        onError: (Exception) -> Unit = {}
+    ) {
+        campRef.get()
+            .addOnSuccessListener { snapshot ->
+                val campsites = mutableListOf<Campsite>()
+                for (doc in snapshot.documents) {
+                    val campsite = doc.toObject(Campsite::class.java)
+                    if (campsite != null) {
+                        campsite.id = doc.id
+                        campsites.add(campsite)
+                    }
+                }
+                onResult(campsites)
+            }
+            .addOnFailureListener(onError)
+    }
+
+    /**
+     * Flags or unflags a campsite for admin review. Admins use.
+     *
+     * @param campsiteId: campsite to update.
+     * @param flagged: `true` to flag, `false` to remove flag.
+     * @param onFailure: called if change could not be saved.
+     */
+    fun setFlagged(
+        campsiteId: String,
+        flagged: Boolean,
+        onFailure: (Exception) -> Unit = {}
+    ) {
+        campRef.document(campsiteId)
+            .update("flagged", flagged)
+            .addOnFailureListener(onFailure)
+    }
+
+    /**
+     * Removes a review that breaks app policy. Admins use.
+     *
+     * @param campsiteId: campsite the review belongs to.
+     * @param reservationId: reservation the review was written for
+     * @param removeStars: `true` to also remove star rating.
+     * @param onDone: called with `true` if the review was removed, `false` if it failed
+     * or there was no such review.
+     */
+    fun removeReview(
+        campsiteId: String,
+        reservationId: String,
+        removeStars: Boolean,
+        onDone: (Boolean) -> Unit = {}
+    ) {
+        if (campsiteId.isBlank() || reservationId.isBlank()) {
+            onDone(false)
+            return
+        }
+
+        val campsiteRef = campRef.document(campsiteId)
+
+        db.runTransaction { transaction ->
+            // read campsite
+            val snapshot = transaction.get(campsiteRef)
+            val campsite = snapshot.toObject(Campsite::class.java)
+                ?: throw IllegalStateException("Campsite not found.")
+
+            // remove review
+            val removed = if (removeStars) {
+                campsite.removeRating(reservationId)
+            } else {
+                campsite.clearReviewText(reservationId)
+            }
+            if (!removed) {
+                throw IllegalStateException("Review not found.")
+            }
+
+            // save
+            transaction.update(
+                campsiteRef,
+                mapOf(
+                    "ratings" to campsite.ratings,
+                    "reviews" to campsite.reviews,
+                    "avgRating" to campsite.avgRating
+                )
+            )
+        }.addOnSuccessListener {
+            onDone(true)
+        }.addOnFailureListener { error ->
+            Log.e("CampsiteRepository", "Failed to remove review", error)
+            onDone(false)
+        }
     }
 
     /**
@@ -219,15 +328,40 @@ class CampsiteRepository {
     }
 
     /**
-     * Deletes a campsite. Admins use.
+     * Deletes a campsite and its promo image. Admins use.
+     * Afterwards the owner loses the owner role if they have no approved campsites left.
+     *
      * @param campsiteId: campsite to delete.
+     * @param onDone: called with `true` if the campsite was deleted, `false` if it failed.
      */
-    fun deleteCamp(campsiteId: String) {
-        val ref = campRef.document(campsiteId)
-        ref.get().addOnSuccessListener { doc ->
-            val ownerId = doc.getString("ownerId") ?: ""
-            ref.delete().addOnSuccessListener { campStatusCheck(ownerId) }
+    fun deleteCamp(campsiteId: String, onDone: (Boolean) -> Unit = {}) {
+        if (campsiteId.isBlank()) {
+            onDone(false)
+            return
         }
+        val ref = campRef.document(campsiteId)
+        ref.get()
+            .addOnSuccessListener { doc ->
+                val ownerId = doc.getString("ownerId") ?: ""
+                val imageUrl = doc.getString("promoImageUrl") ?: ""
+
+                ref.delete()
+                    .addOnSuccessListener {
+                        if (imageUrl.isNotBlank()) {
+                            ImageService().delete(imageUrl)
+                        }
+                        campStatusCheck(ownerId)
+                        onDone(true)
+                    }
+                    .addOnFailureListener { error ->
+                        Log.e("CampsiteRepository", "Failed to delete campsite", error)
+                        onDone(false)
+                    }
+            }
+            .addOnFailureListener { error ->
+                Log.e("CampsiteRepository", "Failed to read campsite before deleting", error)
+                onDone(false)
+            }
     }
 
     /**

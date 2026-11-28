@@ -70,6 +70,7 @@ data class CampsiteFilter(
  * @property activeLotteryId: ID of the campsite's active [Lottery] or `null` if there is none.
  * @property listingStatus: where the listing is in admin review.
  * @property adminNotes: notes an admin left about the listing like why it was rejected.
+ * @property flagged: `true` if AdminFlagging found missing info last time an admin logged in.
  * @constructor Creates a campsite. With no arguments, creates an empty pending campsite.
  */
 data class Campsite(
@@ -94,7 +95,8 @@ data class Campsite(
     var bookedDates: List<String> = emptyList(),
     var activeLotteryId: String? = null,
     var listingStatus: ListingStatus = ListingStatus.PENDING,
-    var adminNotes: String = ""
+    var adminNotes: String = "",
+    var flagged: Boolean = false
 ) {
     /**
      * Checks whether the campsite's location contains the given text.
@@ -114,11 +116,6 @@ data class Campsite(
     /**
      * Checks whether this campsite matches a filter of location, date range and number of guests.
      * Every part of the filter must match. Empty parts of the filter always match.
-     * Example:
-     * val campsite = Campsite(location = "Jasper, AB", maxOccupancy = 6,
-     *     availableDates = listOf("2026-11-03", "2026-11-04"))
-     * campsite.matchesFilter(CampsiteFilter(location = "jasper", guests = 4))  // true
-     * campsite.matchesFilter(CampsiteFilter(guests = 8))                       // false, too many guests
      *
      * @param filter: location, dates and number of guests to check.
      * @return `true` if the location, dates and guests all match.
@@ -132,10 +129,8 @@ data class Campsite(
 
     /**
      * Checks whether every date from [startDate] to [endDate] is free.
-     * Both dates are included. A date is free when it is in [availableDates]
-     * and not in [bookedDates].
-     * Example: with `startDate = "2026-11-03"` and `endDate = "2026-11-05"`,
-     * the dates Nov 3, 4 and 5 must all be free.
+     * Both dates are included. A date is free when it is open for booking
+     * (see [isDateFree]) and not in [bookedDates].
      *
      * @param startDate: first date, as `yyyy-MM-dd`. Empty matches every campsite.
      * @param endDate: last date, as `yyyy-MM-dd`. Empty means only [startDate] is checked.
@@ -161,13 +156,25 @@ data class Campsite(
 
     /**
      * Checks whether one date is open for booking and not already booked.
+     *
+     * If the owner has not picked any [availableDates] yet, every date counts as open,
+     * so older campsites still show up when an entrant searches by date.
      * @param date: date to check, as `yyyy-MM-dd`.
-     * @return `true` if [date] is in [availableDates] and not in [bookedDates].
+     * @return `true` if [date] is open for booking and not in [bookedDates].
      */
     fun isDateFree(date: String): Boolean {
-        val isAvailable = availableDates.contains(date)
+        // Step 1: is the date open? No picked dates means every date is open.
+        val ownerPickedDates = availableDates.isNotEmpty()
+        val isOpen = if (ownerPickedDates) {
+            availableDates.contains(date)
+        } else {
+            true
+        }
+
+        // Step 2: is the date already taken?
         val isBooked = bookedDates.contains(date)
-        return isAvailable && !isBooked
+
+        return isOpen && !isBooked
     }
 
     /**
@@ -224,6 +231,49 @@ data class Campsite(
         } else {
             ratings.values.average()
         }
+    }
+
+    /**
+     * Clears written review for one reservation but keeps its star rating.
+     * Admins use this when only the text breaks app policy.
+     * Does nothing if the reservation has no review.
+     *
+     * @param reservationId: reservation whose review text to clear.
+     * @return `true` if a review was cleared, `false` if there was nothing to clear.
+     */
+    fun clearReviewText(reservationId: String): Boolean {
+        if (!reviews.containsKey(reservationId)) {
+            return false
+        }
+        val updatedReviews = reviews.toMutableMap()
+        updatedReviews[reservationId] = ""
+        reviews = updatedReviews
+        return true
+    }
+
+    /**
+     * Removes one reservation's star rating and written review, then recalculates [avgRating].
+     * Admins use this when the whole rating breaks app policy.
+     *
+     * @param reservationId: reservation whose rating and review to remove.
+     * @return `true` if something was removed, `false` if reservation had no rating or review.
+     */
+    fun removeRating(reservationId: String): Boolean {
+        val hadRating = ratings.containsKey(reservationId)
+        val hadReview = reviews.containsKey(reservationId)
+        if (!hadRating && !hadReview) {
+            return false
+        }
+
+        ratings = ratings - reservationId
+        reviews = reviews - reservationId
+
+        avgRating = if (ratings.isEmpty()) {
+            0.0
+        } else {
+            ratings.values.average()
+        }
+        return true
     }
 
     /**

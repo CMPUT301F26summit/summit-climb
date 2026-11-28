@@ -35,6 +35,10 @@ fun ConfirmDialog(
             Text(text = title)
         },
 
+        text = {
+            Text(text = message)
+        },
+
         confirmButton = {
             TextButton(
                 onClick = onConfirm

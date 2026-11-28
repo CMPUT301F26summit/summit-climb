@@ -1,7 +1,10 @@
 package com.example.summit_climb.data
 
+import com.example.summit_climb.controller.AdminFlagging
 import com.example.summit_climb.model.AdminProfileView
+import com.example.summit_climb.model.User
 import com.example.summit_climb.ui.admin.AdminBookingView
+import com.example.summit_climb.ui.admin.AdminCampsiteView
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -52,17 +55,24 @@ class AdminProfilesRepository(
             for (doc in users) {
                 val status = doc.getString(FIELD_STATUS) ?: STATUS_ACTIVE
 
+                // Missing fields stay empty ("") (screen can show "Unnamed user")
+                // and AdminFlagging can tell that they are missing.
+                val name = doc.getString("name") ?: ""
+                val email = doc.getString("email") ?: ""
+                val phone = doc.getString("phoneNumber") ?: doc.getString("phone") ?: ""
+
                 profiles.add(
                     AdminProfileView(
                         id = doc.id,
-                        name = doc.getString("name") ?: "Unentered name",
-                        email = doc.getString("email") ?: "Unentered email",
-                        phoneNumber = doc.getString("phoneNumber") ?: doc.getString("phone") ?: "",
+                        name = name,
+                        email = email,
+                        phoneNumber = phone,
                         profileImageUrl = doc.getString("profileImageUrl") ?: doc.getString("photoUrl") ?: "",
                         activeProfile = status == STATUS_ACTIVE,
                         reservations = reservations.count { it.getString(FIELD_RESERVATION_ENTRANT) == doc.id },
                         listings = campsites.count { it.getString(FIELD_CAMPSITE_OWNER) == doc.id },
-                        flagged = doc.getBoolean(FIELD_FLAGGED) ?: false
+                        flagged = doc.getBoolean(FIELD_FLAGGED) ?: false,
+                        flagReasons = AdminFlagging.userFlagReasons(name, email, phone)
                     )
                 )
             }
@@ -102,6 +112,31 @@ class AdminProfilesRepository(
             updateReservations.remove()
             updateCampsites.remove()
         }
+    }
+
+    /**
+     * Loads every user once(no live updates). AdminFlagging uses this when an admin logs in.
+     *
+     * @param onResult: called with every user. user's ID is copied from document ID.
+     * @param onError: called if the users can't be read.
+     */
+    fun loadAllUsers(
+        onResult: (List<User>) -> Unit,
+        onError: (Exception) -> Unit = {}
+    ) {
+        db.collection(USERS).get()
+            .addOnSuccessListener { snapshot ->
+                val users = mutableListOf<User>()
+                for (doc in snapshot.documents) {
+                    val user = doc.toObject(User::class.java)
+                    if (user != null) {
+                        user.userId = doc.id
+                        users.add(user)
+                    }
+                }
+                onResult(users)
+            }
+            .addOnFailureListener(onError)
     }
 
     /**
@@ -205,9 +240,17 @@ class AdminProfilesRepository(
         }
     }
 
-    fun UpdateListings(
+    /**
+     * Keeps one user's campsite listings up to date.
+     *
+     * @param userId: the owner whose listings to load.
+     * @param onListings: called with the up-to-date list of the user's listings.
+     * @param onError: called if the listings can't be read.
+     * @return a function that stops the updates. Call it when the screen is closed.
+     */
+    fun updateListings(
         userId: String,
-        onListings: (List<com.example.summit_climb.ui.admin.AdminCampsiteView>) -> Unit,
+        onListings: (List<AdminCampsiteView>) -> Unit,
         onError: (Exception) -> Unit
     ): () -> Unit {
         val registration = db.collection(CAMPSITES)
@@ -218,7 +261,7 @@ class AdminProfilesRepository(
                     return@addSnapshotListener
                 }
                 val listings = snap?.documents?.map { doc ->
-                    com.example.summit_climb.ui.admin.AdminCampsiteView(
+                    AdminCampsiteView(
                         id = doc.id,
                         name = doc.getString("name") ?: "Campsite",
                         location = doc.getString("location") ?: "Location",
