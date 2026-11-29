@@ -112,7 +112,8 @@ fun CampsiteDetailsScreen(
         return
     }
 
-    val lottery = campsite.activeLotteryId?.let { lotteryId -> lotteryController.getLottery(lotteryId) }
+    // Looks up lotteries by campsite, so a lottery the owner just created shows up here.
+    val lottery = lotteryController.getActiveLotteryFor(campsite)
     val myEntry = myEntries.find { entry -> entry.lotteryId == lottery?.id }
 
     CampsiteDetailsContent(

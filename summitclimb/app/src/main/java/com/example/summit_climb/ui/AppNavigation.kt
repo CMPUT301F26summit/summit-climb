@@ -399,12 +399,9 @@ fun AppNavigation(
                 )
             }
 
-            // test
             composable(Routes.OWNER_CAMPSITES) {
+                // every campsite this owner listed, whatever its status (from Firestore)
                 var myCampsites by remember { mutableStateOf<List<Campsite>>(emptyList()) }
-                val user = searchController
-                    .search("", CampsiteFilter())
-                    .filter { it.ownerId == currentUserId || it.id.startsWith("sample-") }
                 LaunchedEffect(currentUserId) {
                     ownerCampsiteController.listCampsites(
                         currentUserId,
@@ -412,7 +409,16 @@ fun AppNavigation(
                         onFailure = { error -> Log.e("OwnerCampsites", error.message ?: "failed") }
                     )
                 }
-                OwnerCampsites(navController = navController, campsites = user + myCampsites)
+
+                // approved campsites from the live list
+                val approvedCampsites = searchController
+                    .search("", CampsiteFilter())
+                    .filter { it.ownerId == currentUserId || it.id.startsWith("sample-") }
+
+                // join the two lists, keeping ONE copy of each campsite.
+                val allMyCampsites = (myCampsites + approvedCampsites).distinctBy { it.id }
+
+                OwnerCampsites(navController = navController, campsites = allMyCampsites)
             }
 
             // test

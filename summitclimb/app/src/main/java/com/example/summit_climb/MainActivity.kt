@@ -151,13 +151,21 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        user.userId != currentUserId ||
-                                user.accountStatus != AccountStatus.ACTIVE -> {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("Account unavailable")
+                        user.userId != currentUserId -> {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("Account unavailable: profile ID doesn't match")
+                            }
+                        }
+
+                        user.accountStatus == AccountStatus.DEACTIVATED -> {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("This account was deactivated by an admin.")
+                            }
+                        }
+
+                        user.accountStatus != AccountStatus.ACTIVE -> {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("Account unavailable (status: ${user.accountStatus})")
                             }
                         }
 
