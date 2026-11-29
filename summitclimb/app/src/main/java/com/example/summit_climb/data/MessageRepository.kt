@@ -12,7 +12,8 @@ import android.util.Log
  */
 class MessageRepository(
     private val db: FirebaseFirestore =
-        FirebaseFirestore.getInstance()
+        FirebaseFirestore.getInstance(),
+    private val notificationRepository: NotificationRepository = FirestoreNotificationRepository(db)
 ) {
     private val messagesRef = db.collection("messages")
 
@@ -50,6 +51,23 @@ class MessageRepository(
 
         document.set(message)
             .addOnSuccessListener {
+
+                // Create a push notification for the recipient
+                val pushNotification = Notification(
+                    senderId = senderId,
+                    recipientId = recipientId,
+                    campsiteId = campsiteId,
+                    relatedId = document.id,
+                    type = NotificationType.MESSAGE,
+                    title = "New message",
+                    text = text.trim(),
+                    timestamp = System.currentTimeMillis(),
+                    read = false
+                )
+
+                // Save notification to the notifications collection
+                notificationRepository.send(pushNotification)
+
                 onSuccess()
             }
             .addOnFailureListener { error ->
