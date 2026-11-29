@@ -228,5 +228,13 @@ class LotteryDrawServiceTest {
             onModified: (Notification) -> Unit,
             onRemoved: (Notification) -> Unit
         ): () -> Unit = {}
+        override fun listenToSender(
+            senderId: String,
+            onAdded: (Notification) -> Unit,
+            onModified: (Notification) -> Unit,
+            onRemoved: (Notification) -> Unit
+        ): () -> Unit {
+            return {}
+        }
     }
 }

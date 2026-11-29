@@ -68,6 +68,15 @@ class NotificationControllerTest {
             }
         }
 
+        override fun listenToSender(
+            senderId: String,
+            onAdded: (Notification) -> Unit,
+            onModified: (Notification) -> Unit,
+            onRemoved: (Notification) -> Unit
+        ): () -> Unit {
+            return {}
+        }
+
         fun addNotification(notification: Notification) {
             notifications.add(notification)
             onAdded?.invoke(notification)

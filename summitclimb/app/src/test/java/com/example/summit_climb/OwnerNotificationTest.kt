@@ -49,6 +49,16 @@ class OwnerNotificationTest {
         ): () -> Unit {
             return {}
         }
+
+        override fun listenToSender(
+            senderId: String,
+            onAdded: (Notification) -> Unit,
+            onModified: (Notification) -> Unit,
+            onRemoved: (Notification) -> Unit
+        ): () -> Unit {
+            return {}
+        }
+
     }
 
     @Test
