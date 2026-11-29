@@ -88,7 +88,7 @@ fun AdminConversationDetailsScreen(
                 val senderName = getUserName(message.senderId)
                 val locale = LocalConfiguration.current.locales[0]
                 val date = SimpleDateFormat(
-                    "MMM d",
+                    "MMM d, h:mm a",
                     locale
                 ).format(Date(message.timestamp))
 

@@ -92,7 +92,7 @@ class MessageRepository(
         fun publishMessages() {
             val allMessages = incoming + outgoing
             val uniqueMessages = allMessages.distinctBy { it.id }
-            val sortedMessages = uniqueMessages.sortedByDescending { it.timestamp }
+            val sortedMessages = uniqueMessages.sortedBy{ it.timestamp }
 
             onMessages(sortedMessages)
         }
@@ -144,7 +144,7 @@ class MessageRepository(
                         }
                     }
                 }
-                incoming = messages
+                outgoing = messages
                 publishMessages()
             }
 
