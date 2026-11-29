@@ -386,6 +386,75 @@ fun OwnerCampsiteDetails(
                     }
                 }
 
+                if (campsite.rules.isNotBlank()) {
+                    Column(
+                        Modifier
+                            .padding(top = 14.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(greyBlue)
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        Text(
+                            text = "Rules",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = campsite.rules,
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp,
+                            color = charcoal
+                        )
+                    }
+                }
+
+                if (campsite.cancellationPolicy.isNotBlank()) {
+                    Column(
+                        Modifier
+                            .padding(top = 14.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(greyBlue)
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ){
+                        Text(
+                            text = "Cancellation policy",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = campsite.cancellationPolicy,
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp,
+                            color = charcoal
+                        )
+                    }
+                }
+
+                Column(
+                    Modifier
+                        .padding(top = 14.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(greyBlue)
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                ){
+                    Text(
+                        text = "Map location",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "${campsite.latitude}, ${campsite.longitude}",
+                        fontSize = 13.sp,
+                        color = charcoal
+                    )
+                }
+
                 Column(
                     Modifier
                         .padding(top = 14.dp)

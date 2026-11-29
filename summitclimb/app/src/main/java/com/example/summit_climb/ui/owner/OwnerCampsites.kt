@@ -65,7 +65,7 @@ import com.example.summit_climb.ui.theme.screenBackground
 fun OwnerCampsites(
     navController: NavController,
     modifier: Modifier = Modifier,
-    lotteryStatus: Map<String, LotteryStatus> = emptyMap(),
+    lotteryStatus: Map<String, LotteryStatus?> = emptyMap(),
     campsites: List<Campsite> = emptyList()
 
 ) {

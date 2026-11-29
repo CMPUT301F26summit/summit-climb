@@ -418,7 +418,17 @@ fun AppNavigation(
                 // join the two lists, keeping ONE copy of each campsite.
                 val allMyCampsites = (myCampsites + approvedCampsites).distinctBy { it.id }
 
-                OwnerCampsites(navController = navController, campsites = allMyCampsites)
+                val lotteryStatusMap = mutableMapOf<String, LotteryStatus?>()
+                for (campsite in allMyCampsites) {
+                    val lottery = ownerLotteryController.lotteryForCampsite(currentUserId, campsite.id)
+                    lotteryStatusMap[campsite.id] = lottery?.status
+                }
+
+                OwnerCampsites(
+                    navController = navController,
+                    campsites = allMyCampsites,
+                    lotteryStatus = lotteryStatusMap
+                )
             }
 
             // test
@@ -470,13 +480,18 @@ fun AppNavigation(
                         modifier = Modifier.padding(16.dp)
                     )
                 } else {
+                    val lottery = ownerLotteryController.lotteryForCampsite(
+                        ownerId = currentUserId,
+                        campsiteId = campsite.id
+                    )
                     OwnerCampsiteDetails(
                         navController = navController,
                         campsite = campsite.copy(
                             bookedDates = (
                                     campsite.bookedDates + reservationDates
                                     ).distinct()
-                        )
+                        ),
+                        lotteryStatus = lottery?.status
                     )
                 }
             }
@@ -488,25 +503,24 @@ fun AppNavigation(
             ) { backStackEntry ->
                 val campsite = searchController.campsiteDetails(backStackEntry.campsiteId())
                 if (campsite == null) {
+                    LaunchedEffect(Unit) {
+                        navController.popBackStack()
+                    }
                     Text("Loading...", modifier = Modifier.padding(16.dp))
                 } else {
                     OwnerEditCampsite(
                         navController = navController,
                         campsite = campsite,
                         saveCampsite = { updated ->
-                            Log.d(
-                                "PriceDebug",
-                                "currentUserId='$currentUserId' stored ownerId='${campsite.ownerId}'"
-                            )
                             ownerCampsiteController.editCampsite(
                                 ownerId = campsite.ownerId,
                                 editCampsite = updated,
-                                onSuccess = { Log.d("EditCampsite", "saved") },
+                                onSuccess = {
+                                    Log.d("EditCampsite", "saved")
+                                    navController.popBackStack()
+                                },
                                 onFailure = { error ->
-                                    Log.e(
-                                        "EditCampsite",
-                                        error.message ?: "failed save"
-                                    )
+                                    Log.e("EditCampsite", error.message ?: "failed save")
                                 }
                             )
                         },
@@ -514,12 +528,12 @@ fun AppNavigation(
                             ownerCampsiteController.deleteCampsite(
                                 ownerId = currentUserId,
                                 campsiteId = toDelete.id,
-                                onSuccess = { Log.d("EditCampsite", "deleted") },
+                                onSuccess = {
+                                    Log.d("EditCampsite", "deleted")
+                                    navController.popBackStack()
+                                },
                                 onFailure = { error ->
-                                    Log.e(
-                                        "EditCampsite",
-                                        error.message ?: "failed delete"
-                                    )
+                                    Log.e("EditCampsite", error.message ?: "failed delete")
                                 }
                             )
                         }
@@ -535,10 +549,7 @@ fun AppNavigation(
                     registerCampsite = { newCampsite ->
                         ownerCampsiteController.registerCampsite(
                             ownerId = currentUserId,
-                            campsite = newCampsite.copy(
-                                latitude = 1.0,
-                                longitude = 1.0
-                            ), // temp placeholder
+                            campsite = newCampsite,
                             imageUri = null,
                             onSuccess = { Log.e("Register", "succeeded") },
                             onFailure = { error -> Log.e("Register", error.message ?: "failed") }

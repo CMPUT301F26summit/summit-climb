@@ -114,19 +114,29 @@ class OwnerCampsiteController(private val campsiteRepository: CampsiteRepository
         onSuccess: () -> Unit,
         onFailure: (Exception) -> Unit
     ) {
-        val storedCampsite = campsiteRepository.getCampsite(campsiteId)
-        if (storedCampsite == null) {
-            onFailure(Exception("Campsite not found"))
-            return
-        }
-
-        currentCamp.document(campsiteId).delete()
-            .addOnSuccessListener {
-                imageService.delete(storedCampsite.promoImageUrl)
-                campsiteRepository.campStatusCheck(ownerId)
-                onSuccess()
+        currentCamp.document(campsiteId).get()
+            .addOnSuccessListener { doc ->
+                val promoUrl = doc.getString("promoImageUrl") ?: ""
+                currentCamp.document(campsiteId).delete()
+                    .addOnSuccessListener {
+                        if (promoUrl.isNotBlank()) {
+                            imageService.delete(promoUrl)
+                        }
+                        campsiteRepository.removeCampsite(campsiteId)
+                        campsiteRepository.campStatusCheck(ownerId)
+                        onSuccess()
+                    }
+                    .addOnFailureListener { onFailure(Exception("Unable to delete campsite")) }
             }
-            .addOnFailureListener { onFailure(Exception("Unable to delete campsite")) }
+            .addOnFailureListener {
+                currentCamp.document(campsiteId).delete()
+                    .addOnSuccessListener {
+                        campsiteRepository.removeCampsite(campsiteId)
+                        campsiteRepository.campStatusCheck(ownerId)
+                        onSuccess()
+                    }
+                    .addOnFailureListener { onFailure(Exception("Unable to delete campsite")) }
+            }
     }
 
     /**

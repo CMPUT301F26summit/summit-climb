@@ -56,11 +56,21 @@ class FirestoreLotteryRepository(
     /** creates a new lottery. Firestore makes the ID */
     override fun add(lottery: Lottery) {
         val doc = lotteriesRef.document()
-        doc.set(lottery.copy(id = doc.id))
+        val copy = lottery.copy(id = doc.id)
+        if (_lotteries.none { it.id == copy.id }) {
+            _lotteries.add(copy)
+        }
+        doc.set(copy)
     }
 
     /** saves only the fields an owner can edit */
     override fun update(lottery: Lottery) {
+        val index = _lotteries.indexOfFirst { it.id == lottery.id }
+        if (index != -1) {
+            _lotteries[index] = lottery
+        } else {
+            _lotteries.add(lottery)
+        }
         lotteriesRef.document(lottery.id).set(
             lottery,
             SetOptions.mergeFields(

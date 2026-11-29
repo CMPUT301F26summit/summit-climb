@@ -326,79 +326,6 @@ fun OwnerRegisterCampsite(
                     )
             )
 
-            Text(
-                text = "Map location",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 16.dp, bottom = 6.dp)
-            )
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(greyBlue)
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-            ){
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = "Latitude",
-                            fontSize = 11.sp,
-                            color = charcoal,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(Modifier.height(4.dp))
-
-                        OutlinedTextField(
-                            value = latitude,
-                            onValueChange = { latitude = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = charcoal,
-                                unfocusedTextColor = charcoal,
-                                cursorColor = charcoal,
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedBorderColor = charcoal,
-                                unfocusedBorderColor = greyBlue
-                            )
-                        )
-                    }
-                    Column(Modifier.weight(1f)) {
-
-                        Text(
-                            text = "Longitude",
-                            fontSize = 11.sp,
-                            color = charcoal,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(Modifier.height(4.dp))
-
-                        OutlinedTextField(
-                            value = longitude,
-                            onValueChange = { longitude = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = charcoal,
-                                unfocusedTextColor = charcoal,
-                                cursorColor = charcoal,
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedBorderColor = charcoal,
-                                unfocusedBorderColor = greyBlue
-                            )
-                        )
-                    }
-                }
-            }
-
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -654,6 +581,78 @@ fun OwnerRegisterCampsite(
                 color = charcoal,
                 modifier = Modifier.padding(top = 4.dp)
             )
+            Text(
+                text = "Map location",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 16.dp, bottom = 6.dp)
+            )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(greyBlue)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ){
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Latitude",
+                            fontSize = 11.sp,
+                            color = charcoal,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(4.dp))
+
+                        OutlinedTextField(
+                            value = latitude,
+                            onValueChange = { latitude = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = charcoal,
+                                unfocusedTextColor = charcoal,
+                                cursorColor = charcoal,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                focusedBorderColor = charcoal,
+                                unfocusedBorderColor = greyBlue
+                            )
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+
+                        Text(
+                            text = "Longitude",
+                            fontSize = 11.sp,
+                            color = charcoal,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(4.dp))
+
+                        OutlinedTextField(
+                            value = longitude,
+                            onValueChange = { longitude = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = charcoal,
+                                unfocusedTextColor = charcoal,
+                                cursorColor = charcoal,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                focusedBorderColor = charcoal,
+                                unfocusedBorderColor = greyBlue
+                            )
+                        )
+                    }
+                }
+            }
 
             Spacer(Modifier.height(16.dp))
 
