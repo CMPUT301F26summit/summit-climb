@@ -342,9 +342,14 @@ fun AdminNavigation(
                         navController.popBackStack()
                     },
                     onViewOwner = {
+                        if (ownerId.isNotBlank()) {
+                            navController.navigate(Routes.adminProfileDetails(ownerId))
+                        }
                     },
                     onViewCamper = {
-                        // TODO: Connect admin camper profile
+                        if (camperId.isNotBlank()) {
+                            navController.navigate(Routes.adminProfileDetails(camperId))
+                        }
                     }
                 )
             } else {

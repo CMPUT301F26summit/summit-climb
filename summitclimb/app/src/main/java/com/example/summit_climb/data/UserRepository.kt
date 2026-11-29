@@ -38,6 +38,7 @@ class UserRepository(private val db: FirebaseFirestore = FirebaseFirestore.getIn
             snapshot?.documents?.forEach { document ->
                 val user = document.toObject(User::class.java)
                 if (user != null) {
+                    user.userId = document.id
                     _users.add(user)
                 }
             }
