@@ -1,6 +1,7 @@
 package com.example.summit_climb.controller
 
 import com.example.summit_climb.data.LotteryRepository
+import com.example.summit_climb.model.Campsite
 import com.example.summit_climb.model.Lottery
 import com.example.summit_climb.model.LotteryStatus
 import com.example.summit_climb.model.WaitlistEntry
@@ -28,6 +29,25 @@ class EntrantLotteryController(
      */
     fun getLottery(lotteryId: String): Lottery? {
         return lotteryRepository.get(lotteryId)
+    }
+
+    /**
+     * Finds the lottery to show on a campsite's details screen.
+     *
+     * @param campsite: the campsite being viewed.
+     * @return the campsite's active lottery, or `null` if it has none.
+     */
+    fun getActiveLotteryFor(campsite: Campsite): Lottery? {
+        val lotteriesForCampsite = lotteryRepository.forCampsite(campsite.id)
+        val openLottery = pickActiveLottery(lotteriesForCampsite)
+        if (openLottery != null) {
+            return openLottery
+        }
+        val savedLotteryId = campsite.activeLotteryId
+        if (savedLotteryId.isNullOrBlank()) {
+            return null
+        }
+        return lotteryRepository.get(savedLotteryId)
     }
 
     /**
@@ -141,6 +161,19 @@ class EntrantLotteryController(
 
         // Firestore could not remove the user.
         const val MESSAGE_LEAVE_FAILED = "Couldn't leave the lottery. Please try again."
+
+        /**
+         * Picks the lottery an entrant should see from a campsite's lotteries
+         *
+         * @param lotteries: lotteries that include one campsite.
+         * @return the lottery to show, or `null` if none are open.
+         */
+        fun pickActiveLottery(lotteries: List<Lottery>): Lottery? {
+            val openLotteries = lotteries.filter { lottery ->
+                lottery.status == LotteryStatus.OPEN
+            }
+            return openLotteries.maxByOrNull { lottery -> lottery.registrationEnd }
+        }
 
         /**
          * Checks whether user already has an entry for this lottery.

@@ -58,6 +58,10 @@ class UserRepository(private val db: FirebaseFirestore = FirebaseFirestore.getIn
             .addOnSuccessListener { document ->
                 val exist = document.toObject(User::class.java)
                 if (exist != null) {
+                    if (exist.userId != deviceId) {
+                        exist.userId = deviceId
+                        userRef.document(deviceId).update("userId", deviceId)
+                    }
                     // User already exists, check if they should also be an owner
                     db.collection("campsites")
                         .whereEqualTo("ownerId", deviceId)
