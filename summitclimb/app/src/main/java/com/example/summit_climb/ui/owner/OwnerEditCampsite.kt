@@ -811,10 +811,7 @@ fun OwnerEditCampsite(
                             onClick = {
                                 deleteCampsite = false
                                 deleteCampsite(campsite)
-                                navController.popBackStack(
-                                    "ownerCampsites",
-                                    inclusive = false
-                                )
+                                navController.popBackStack()
                             }
                         ) {
                             Text(
