@@ -66,7 +66,8 @@ fun SentNotificationsScreen(
     // for the selected campsite.
     val sentNotifications = notifications
         .filter {
-            it.senderId == currentUserId && it.campsiteId == campsiteId
+            it.senderId == currentUserId && it.campsiteId == campsiteId &&
+                    it.batchId.isNotBlank()
         }
 
         // group notifications sent together

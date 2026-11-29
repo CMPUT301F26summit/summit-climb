@@ -35,12 +35,16 @@ class NotificationController(
     // stores the current user's notifications
     val notifications = mutableStateListOf<Notification>()
 
+    // stores the sender's sent notifications
+    val sentNotifications = mutableStateListOf<Notification>()
+
     // counts unread notifications
     val unreadCount: Int
         get() = notifications.count { !it.read }
 
     // stops the Firestore listener
     private var removeListener: (() -> Unit)? = null
+    private var removeSentListener: (() -> Unit)? = null
 
     // anything created before this existed already; only later ones get a pop-up
     private var listeningSince = 0L
@@ -69,6 +73,42 @@ class NotificationController(
     }
 
     /**
+     * Starts listening for notifications updates for the sender (campsite owner)
+     *
+     * Removes any previous listener before starting  a new one
+     * Clears the current notification list before loading updates
+     */
+    fun startListeningForSent() {
+        val id = currentUserId() ?: return
+
+        removeSentListener?.invoke()                 // never run two listeners at once
+        sentNotifications.clear()                    // the listener adds them back from Firestore
+
+        removeSentListener = repository.listenToSender(
+            senderId = id,
+            onAdded = { notification ->
+                if (sentNotifications.none { it.id == notification.id }) {
+                    sentNotifications.add(notification)
+                }
+                sentNotifications.sortByDescending { it.timestamp }
+            },
+            onModified = { changed ->
+                val index = sentNotifications.indexOfFirst {
+                    it.id == changed.id
+                }
+
+                if (index != -1) {
+                    sentNotifications[index] = changed
+                    sentNotifications.sortByDescending { it.timestamp }
+                }
+            },
+            onRemoved = { removed ->
+                sentNotifications.removeAll { it.id == removed.id }
+            }
+        )
+    }
+
+    /**
      * Stops the notification listener and clears the current notification list.
      *
      * Should be called when the user logs out.
@@ -77,6 +117,15 @@ class NotificationController(
         removeListener?.invoke()
         removeListener = null
         notifications.clear()
+    }
+
+    /**
+     * Stops the sent notification listener and clears the current notification list
+     */
+    fun stopListeningForSent() {
+        removeSentListener?.invoke()
+        removeSentListener = null
+        sentNotifications.clear()
     }
 
     // adds one notification in the right spot so the list stays newest first
