@@ -386,6 +386,44 @@ fun OwnerCampsiteDetails(
                     }
                 }
 
+                if (campsite.tags.isNotEmpty()) {
+                    Column(
+                        Modifier
+                            .padding(top = 14.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(greyBlue)
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ){
+                        Text(
+                            text = "Tags",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ){
+                            campsite.tags.forEach { tag ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(Color.White)
+                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = tag,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = charcoal
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 if (campsite.rules.isNotBlank()) {
                     Column(
                         Modifier

@@ -254,6 +254,31 @@ fun CampsiteDetailsContent(
             AmenitiesRow(campsite = campsite)
         }
 
+        if (campsite.tags.isNotEmpty()) {
+            DetailsCard(title = "Tags") {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    campsite.tags.forEach { tag ->
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(Color.White)
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = tag,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = charcoal
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         DetailsCard(title = null) {
             AvailabilitySection(campsite = campsite)
         }
