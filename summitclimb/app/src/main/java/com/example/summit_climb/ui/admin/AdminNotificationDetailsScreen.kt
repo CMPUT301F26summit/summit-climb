@@ -49,7 +49,6 @@ private object AdminNotificationDetailsColors {
  * View a specific notification's details. Only for Admin view.
  * Cannot be able to delete or modify a notification, an admin can only view.
  *
- *
  */
 @Composable
 fun AdminNotificationDetailsScreen(

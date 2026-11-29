@@ -42,6 +42,8 @@ import com.example.summit_climb.ui.admin.AdminConversationDetailsScreen
 import com.example.summit_climb.service.ImageService
 import com.example.summit_climb.model.Notification
 import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
+import com.example.summit_climb.ui.owner.OwnerEditCampsite
 
 private const val ADMIN_NOTIFICATION_DETAILS = "adminNotificationDetails"
 private const val ADMIN_CONVERSATION_DETAILS = "adminConversationDetails"
@@ -194,18 +196,34 @@ fun AdminNavigation(
                     reservations = reservations,
                     listings = listings,
                     onStatusChange = { active ->
-                        controller.setActive(profile, active) { errorMessage = it.message ?: "Update failed" }
+                        controller.setActive(profile, active) {
+                            errorMessage = it.message ?: "Update failed"
+                        }
                     },
                     onRemoveOwner = {
                         // deletes owner's listings, which also removes their OWNER role
                         controller.removeOwner(profile)
                     },
                     onSuspend = {
-                        controller.setActive(profile, false) { errorMessage = it.message ?: "Update failed" }
+                        controller.setActive(profile, false) {
+                            errorMessage = it.message ?: "Update failed"
+                        }
                     }
                 )
             } else {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    TextButton(
+                        onClick = { navController.popBackStack() }
+                    ) {
+                        Text("← Back")
+                    }
+
                     Text("Profile not found")
                 }
             }
@@ -324,7 +342,6 @@ fun AdminNavigation(
                         navController.popBackStack()
                     },
                     onViewOwner = {
-                        // TODO: Connect admin owner profile
                     },
                     onViewCamper = {
                         // TODO: Connect admin camper profile
@@ -360,14 +377,45 @@ fun AdminNavigation(
                         navController.popBackStack()
                     },
                     onViewUser = { userId ->
-                    }, // TO BE DONE: add route once screen is built
-
+                        navController.navigate(
+                            Routes.adminProfileDetails(userId)
+                        )
+                    },
                     onViewCampsite = { campsiteId ->
-                    } // TO BE DONE: add route once screen is built
+                        navController.navigate(Routes.ownerEditCampsite(campsiteId))
+                    }
                 )
             } else {
                 AdminPlaceholder(
                     title = "Notification unavailable",
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
+
+        composable(
+            route = Routes.OWNER_EDIT_CAMPSITE,
+            arguments = listOf(
+                navArgument(Routes.CAMPSITE_ID_ARG) {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val campsiteId = backStackEntry.arguments
+                ?.getString(Routes.CAMPSITE_ID_ARG)
+                .orEmpty()
+
+            val campsite = campsiteRepository.getCampsite(campsiteId)
+
+            if (campsite != null) {
+                OwnerEditCampsite(
+                    navController = navController,
+                    campsite = campsite
+                )
+            } else {
+                AdminPlaceholder(
+                    title = "Campsite not found",
                     onBack = { navController.popBackStack() }
                 )
             }
