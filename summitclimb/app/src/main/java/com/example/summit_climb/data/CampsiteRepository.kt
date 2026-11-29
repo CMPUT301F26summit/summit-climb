@@ -399,5 +399,9 @@ class CampsiteRepository {
             users.addOwnerRole(ownerId)
         }
     }
+
+    fun removeCampsite(campsiteId: String) {
+        _campsites.removeAll { it.id == campsiteId }
+    }
 }
 

@@ -148,6 +148,8 @@ fun OwnerRegisterCampsite(
 
     var name by remember { mutableStateOf(campsite.name) }
     var location by remember { mutableStateOf(campsite.location) }
+    var latitude by remember { mutableStateOf(if (campsite.latitude != 0.0) campsite.latitude.toString() else "") }
+    var longitude by remember { mutableStateOf(if (campsite.longitude != 0.0) campsite.longitude.toString() else "") }
     var price by remember(campsite.id) { mutableStateOf("%.2f".format(campsite.price)) }
     var occupancy by remember { mutableIntStateOf(maxOf(campsite.maxOccupancy, 1)) }
     var description by remember { mutableStateOf(campsite.description) }
@@ -579,6 +581,78 @@ fun OwnerRegisterCampsite(
                 color = charcoal,
                 modifier = Modifier.padding(top = 4.dp)
             )
+            Text(
+                text = "Map location",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 16.dp, bottom = 6.dp)
+            )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(greyBlue)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ){
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Latitude",
+                            fontSize = 11.sp,
+                            color = charcoal,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(4.dp))
+
+                        OutlinedTextField(
+                            value = latitude,
+                            onValueChange = { latitude = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = charcoal,
+                                unfocusedTextColor = charcoal,
+                                cursorColor = charcoal,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                focusedBorderColor = charcoal,
+                                unfocusedBorderColor = greyBlue
+                            )
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+
+                        Text(
+                            text = "Longitude",
+                            fontSize = 11.sp,
+                            color = charcoal,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(4.dp))
+
+                        OutlinedTextField(
+                            value = longitude,
+                            onValueChange = { longitude = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = charcoal,
+                                unfocusedTextColor = charcoal,
+                                cursorColor = charcoal,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                focusedBorderColor = charcoal,
+                                unfocusedBorderColor = greyBlue
+                            )
+                        )
+                    }
+                }
+            }
 
             Spacer(Modifier.height(16.dp))
 
@@ -616,6 +690,8 @@ fun OwnerRegisterCampsite(
                     val newCampsite = Campsite(
                         name = name.trim(),
                         location = location.trim(),
+                        latitude = latitude.toDoubleOrNull() ?: 51.1784,
+                        longitude = longitude.toDoubleOrNull() ?: -115.5708,
                         price = price.toDouble(),
                         maxOccupancy = occupancy,
                         description = description,
