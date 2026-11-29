@@ -52,7 +52,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.OutlinedButton
 import com.example.summit_climb.service.ImageService
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -77,7 +76,6 @@ import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.PickVisualMediaRequest
 import com.example.summit_climb.model.Campsite
-import android.util.Log
 import androidx.compose.runtime.LaunchedEffect
 import com.example.summit_climb.controller.ReservationController
 import java.time.LocalDate
@@ -181,6 +179,8 @@ fun OwnerEditCampsite(
     // copy of fields for saved changes
     var name by remember(campsite.id) { mutableStateOf(campsite.name) }
     var location by remember(campsite.id) { mutableStateOf(campsite.location) }
+    var latitude by remember(campsite.id) { mutableStateOf(if (campsite.latitude != 0.0) campsite.latitude.toString() else "51.1784") }
+    var longitude by remember(campsite.id) { mutableStateOf(if (campsite.longitude != 0.0) campsite.longitude.toString() else "-115.5708") }
     var price by remember(campsite.id) { mutableStateOf("%.2f".format(campsite.price)) }
     var occupancy by remember(campsite.id) { mutableIntStateOf(campsite.maxOccupancy) }
     var description by remember(campsite.id) { mutableStateOf(campsite.description) }
@@ -374,6 +374,76 @@ fun OwnerEditCampsite(
                     unfocusedBorderColor = greyBlue
                 )
             )
+
+            Text(
+                text = "Map location",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 16.dp, bottom = 6.dp)
+            )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(greyBlue)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Latitude",
+                            fontSize = 11.sp,
+                            color = charcoal,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(4.dp))
+
+                        OutlinedTextField(
+                            value = latitude,
+                            onValueChange = { latitude = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = charcoal,
+                                unfocusedTextColor = charcoal,
+                                cursorColor = charcoal,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                focusedBorderColor = charcoal,
+                                unfocusedBorderColor = greyBlue
+                            )
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Longitude",
+                            fontSize = 11.sp,
+                            color = charcoal,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        OutlinedTextField(
+                            value = longitude,
+                            onValueChange = { longitude = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = charcoal,
+                                unfocusedTextColor = charcoal,
+                                cursorColor = charcoal,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                focusedBorderColor = charcoal,
+                                unfocusedBorderColor = greyBlue
+                            )
+                        )
+                    }
+                }
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -721,6 +791,8 @@ fun OwnerEditCampsite(
                     val updated = campsite.copy(
                         name = name.trim(),
                         location = location.trim(),
+                        latitude = latitude.toDoubleOrNull() ?: campsite.latitude,
+                        longitude = longitude.toDoubleOrNull() ?: campsite.longitude,
                         price = price.toDouble(),
                         maxOccupancy = occupancy,
                         description = description,
