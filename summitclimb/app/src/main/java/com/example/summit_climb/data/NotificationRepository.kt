@@ -1,6 +1,7 @@
 package com.example.summit_climb.data
 
 import com.example.summit_climb.model.Notification
+import com.google.android.datatransport.runtime.ForcedSender
 
 /** Defines the operations available for managing notifications. */
 interface NotificationRepository {
@@ -41,6 +42,25 @@ interface NotificationRepository {
      */
     fun listenToUser(
         userId: String,
+        onAdded: (Notification) -> Unit,
+        onModified: (Notification) -> Unit,
+        onRemoved: (Notification) -> Unit
+    ): () -> Unit
+
+    /**
+     * Listens for notification changes from a specific sender
+     *
+     * Calls the appropriate callback when a notification is added,
+     * modified, or removed
+     *
+     * @param senderId ID of the notification sender
+     * @param onAdded Callback for newly added notifications
+     * @param onModified Callback for modified notifications
+     * @param onRemoved Callback for removed notifications
+     * @return A function that stops the listener when called
+     */
+    fun listenToSender(
+        senderId: String,
         onAdded: (Notification) -> Unit,
         onModified: (Notification) -> Unit,
         onRemoved: (Notification) -> Unit

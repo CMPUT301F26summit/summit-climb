@@ -182,4 +182,46 @@ class FirestoreNotificationRepository(
             }
         return { registration.remove() }
     }
+
+    /**
+     * Listens for real-time changes for notifications from a specific sender
+     *
+     * Reports newly added notifications through the corresponding callbacks.
+     *
+     * @param senderId The ID of the sender whose notifications are monitored.
+     * @param onAdded Callback invoked when a notification is added.
+     * @param onModified Callback invoked when a notification is modified.
+     * @param onRemoved Callback invoked when a notification is removed.
+     * @return A function that removes the Firestore listener when invoked.
+     */
+    override fun listenToSender(
+        senderId: String,
+        onAdded: (Notification) -> Unit,
+        onModified: (Notification) -> Unit,
+        onRemoved: (Notification) -> Unit
+    ): () -> Unit {
+        val registration = notificationsRef
+            .whereEqualTo("senderId", senderId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.e("NotificationRepo", "Sent notification listen failed", error)
+                    return@addSnapshotListener
+                }
+                if (snapshot == null) return@addSnapshotListener
+
+                // only the documents that changed, not the whole collection
+                for (change in snapshot.documentChanges) {
+                    val notification = change.document
+                        .toObject(Notification::class.java)
+                        .copy(id = change.document.id)
+
+                    when (change.type) {
+                        DocumentChange.Type.ADDED -> onAdded(notification)
+                        DocumentChange.Type.MODIFIED -> onModified(notification)
+                        DocumentChange.Type.REMOVED -> onRemoved(notification)
+                    }
+                }
+            }
+        return { registration.remove() }
+    }
 }

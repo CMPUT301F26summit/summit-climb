@@ -707,11 +707,20 @@ fun AppNavigation(
                         Text("Loading...")
                     }
                 } else {
+                    LaunchedEffect(currentUserId) {
+                        notificationController.startListeningForSent()
+                    }
+                    DisposableEffect(currentUserId) {
+                        onDispose {
+                            notificationController.stopListeningForSent()
+                        }
+                    }
+
                     SentNotificationsScreen(
                         campsiteId = id,
                         campsiteName = campsite.name,
                         currentUserId = currentUserId,
-                        notifications = notificationController.notifications,
+                        notifications = notificationController.sentNotifications,
                         onBack = {
                             navController.popBackStack()
                         }
