@@ -140,6 +140,15 @@ class EntrantLotteryController(
         return null
     }
 
+    /**
+     * Marks the user's entry RESERVED after they book their stay for a won lottery,
+     * so My Lotteries stops asking them to confirm.
+     * @param lottery: lottery the user won and just reserved for.
+     */
+    fun markReserved(lottery: Lottery) {
+        lotteryRepository.setResult(lottery.id, currentUserId, WaitlistResult.RESERVED)
+    }
+
     companion object {
         //The user is already on this lottery's waitlist.
         const val MESSAGE_ALREADY_JOINED = "You have already joined this lottery."

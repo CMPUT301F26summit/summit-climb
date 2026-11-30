@@ -48,16 +48,21 @@ class CampsiteDetailsScreenTest {
             .onNodeWithText("$60")
             .assertExists()
 
-        // verify description, rules and cancellation policy
+        // verify description and rules
         composeTestRule
             .onNodeWithText(TestCampsites.cedarValley.description)
             .assertExists()
         composeTestRule
             .onNodeWithText(TestCampsites.cedarValley.rules)
             .assertExists()
+
+        // verify the cancellation policy is no longer shown (owners can't write one)
+        composeTestRule
+            .onNodeWithText("Cancellation policy")
+            .assertDoesNotExist()
         composeTestRule
             .onNodeWithText(TestCampsites.cedarValley.cancellationPolicy)
-            .assertExists()
+            .assertDoesNotExist()
 
         // verify amenity icons
         composeTestRule

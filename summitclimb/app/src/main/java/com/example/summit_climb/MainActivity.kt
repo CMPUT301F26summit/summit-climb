@@ -25,7 +25,6 @@ import com.example.summit_climb.controller.OwnerNotificationController
 import com.example.summit_climb.data.CampsiteRepository
 import com.example.summit_climb.data.FirestoreLotteryRepository
 import com.example.summit_climb.data.FirestoreNotificationRepository
-import com.example.summit_climb.data.SampleData
 import com.example.summit_climb.ui.AppNavigation
 import com.example.summit_climb.ui.theme.SummitclimbTheme
 import com.google.firebase.auth.FirebaseAuth
@@ -59,9 +58,6 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) {
             Log.e("MainActivity", "FirebaseFirestore not initialized", e)
             null
-        }
-        if (db != null) {
-            runCatching { SampleData.uploadIfMissing(db) }
         }
 
         val auth = try {

@@ -792,7 +792,7 @@ object CampsiteListTags {
 
     /**
      * Tag of one campsite's card in list.
-     * @return for example `"campsiteCard_sample-cedar-valley"`.
+     * @return for example `"campsiteCard_abc123"`.
      */
     fun campsiteCard(campsiteId: String): String {
         return "campsiteCard_$campsiteId"

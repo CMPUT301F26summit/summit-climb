@@ -118,7 +118,9 @@ fun MyLotteriesScreen(
                 }
             }
         },
-        onConfirmReservation = { navController.navigate(Routes.RESERVATION) }
+        onConfirmReservation = { lotteryId ->
+            navController.navigate(Routes.reservation(lotteryId))
+        }
     )
 }
 

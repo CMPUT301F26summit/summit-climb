@@ -137,8 +137,8 @@ fun OwnerCampsiteDetails(
 
     var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
     val bookedDates = remember(campsite.bookedDates) { campsite.bookedDates.mapNotNullTo(mutableSetOf()) { text ->
-            runCatching { LocalDate.parse(text) }.getOrNull()
-        }
+        runCatching { LocalDate.parse(text) }.getOrNull()
+    }
     }
 
     val availableDates = remember(campsite.availableDates) {
@@ -274,7 +274,7 @@ fun OwnerCampsiteDetails(
                             Modifier
                                 .background(color = greyBlue, RoundedCornerShape(14.dp))
                                 .clickable {navController.navigate(Routes.ownerEditCampsite(campsite.id))} //testing
-                        //(onClick = editCampsite)
+                            //(onClick = editCampsite)
                         ){
                             Row(
                                 Modifier
@@ -441,30 +441,6 @@ fun OwnerCampsiteDetails(
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = campsite.rules,
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp,
-                            color = charcoal
-                        )
-                    }
-                }
-
-                if (campsite.cancellationPolicy.isNotBlank()) {
-                    Column(
-                        Modifier
-                            .padding(top = 14.dp)
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(greyBlue)
-                            .padding(horizontal = 16.dp, vertical = 14.dp)
-                    ){
-                        Text(
-                            text = "Cancellation policy",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = campsite.cancellationPolicy,
                             fontSize = 13.sp,
                             lineHeight = 19.sp,
                             color = charcoal
