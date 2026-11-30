@@ -62,9 +62,12 @@ import com.example.summit_climb.ui.AvailabilityCalendar
 import com.example.summit_climb.ui.entrant.AmenityBorder
 import com.example.summit_climb.ui.entrant.amenityDrawables
 import com.example.summit_climb.model.ListingStatus
+
 /**
+ * Purpose: Displays the details of an owner's campsite.
+ * Allows owners to view availability, edit their campsite,
+ * manage reservations and create or edit lotteries.
  * Campsite Listing Badge
- *
  * US 02.01.01, US 02.03.01
  *
  * Displays a badge for a newly registered campsite listing (declined or pending)

@@ -70,7 +70,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 
-
+/**
+ * Purpose: Allows admins to review campsite images, profile images,
+ * notifications and private conversations.
+ *
+ * Supports searching logs, filtering images and removing images.
+ */
 private object AdminReviewColors {
     val lightBlue = Color(0xFFE4EDF5)
     val charcoal = Color(0xFF36454F)
@@ -88,6 +93,12 @@ enum class AdminImageType {
 
 /**
  * Image data
+ *
+ * @property id: ID of the campsite or user.
+ * @property imageUrl: download URL of the image.
+ * @property name: name of the campsite or user.
+ * @property subtitle: additional information about the image.
+ * @property type: whether the image belongs to a campsite or profile.
  */
 data class AdminImageItem(
     val id: String,
@@ -99,6 +110,15 @@ data class AdminImageItem(
 
 /**
  * Admin page for reviewing images, notifications, and messages.
+ *
+ * @param campsites: list of campsites to review.
+ * @param users: list of user profiles.
+ * @param notifications: notifications available for admin review.
+ * @param onRemoveImage: called to remove an image and report success.
+ * @param onNotificationClick: called when a notification is selected.
+ * @param onBack: called when the admin taps Back.
+ * @param conversations: grouped private conversations.
+ * @param onConversationClick: called when a conversation is selected.
  */
 @Composable
 fun AdminLogsScreen(
@@ -662,6 +682,11 @@ private fun AdminNotificationsContent(
 
 /**
  * Displays private conversations for admin review.
+ *
+ * @param campsites: campsites containing promotional images.
+ * @param users: users containing profile images.
+ * @param searchQuery: text used to filter images.
+ * @param onConversationClick: called when a conversation is selected.
  */
 @Composable
 private fun AdminMessagesContent(

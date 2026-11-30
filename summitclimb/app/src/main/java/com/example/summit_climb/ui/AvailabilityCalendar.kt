@@ -40,6 +40,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
  * @param selectedDate the date currently selected, or null if none is selected
  * @param onDateSelected called with the date the owner presses
  * @param rangeDates other dates to highlight (e.g. a picked stay). Empty by default.
+ * @param ownerDates: dates marked as available by the owner.
+ * @param onDayClicked: optional callback for handling individual date selections.
  */
 @Composable
 fun AvailabilityCalendar(

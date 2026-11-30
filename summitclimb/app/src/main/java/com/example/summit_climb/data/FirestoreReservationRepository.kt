@@ -9,12 +9,12 @@ import com.google.firebase.firestore.DocumentReference
 
 /**
  * Handles reservation operations in Firebase Firestore.
- *
  * Stores reservations in the "reservations" collection and tracks booked
  * nights in "reservationBookedNights" to prevent overlapping bookings.
- *
  * Uses Firestore transactions when creating, cancelling, or rejecting
  * reservations so that reservation statuses and booked dates stay consistent.
+ *
+ * @param firestore: Firestore database used to store and retrieve reservations.
  */
 
 class FirestoreReservationRepository(
@@ -58,7 +58,13 @@ class FirestoreReservationRepository(
             }
     }
 
-    // Retrieves all reservations associated with a campsite.
+    /**
+     * Retrieves all reservations associated with a campsite.
+     *
+     * @param campsiteId: ID of the campsite.
+     * @param onSuccess: called with the campsite's reservations.
+     * @param onFailure: called if reservations cannot be loaded.
+     */
     override fun getReservationsByCampsite(
         campsiteId: String,
         onSuccess: (List<Reservation>) -> Unit,
@@ -81,7 +87,13 @@ class FirestoreReservationRepository(
             .addOnFailureListener { exception -> onFailure(exception) }
         }
 
-    // Retrieves all reservations associated with an entrant.
+    /**
+     * Retrieves all reservations associated with an entrant.
+     *
+     * @param entrantId: ID of the entrant.
+     * @param onSuccess: called with the entrant's reservations.
+     * @param onFailure: called if reservations cannot be loaded.
+     */
     override fun getReservationsByEntrant(
         entrantId: String,
         onSuccess: (List<Reservation>) -> Unit,
@@ -108,7 +120,13 @@ class FirestoreReservationRepository(
             }
     }
 
-    /** Rejects an active reservation and releases its booked nights. */
+    /**
+     * Rejects an active reservation and releases its booked nights.
+     *
+     * @param reservationId: ID of the reservation being rejected.
+     * @param onSuccess: called when the reservation is rejected.
+     * @param onFailure: called if the reservation cannot be rejected.
+     */
     override fun rejectReservation(
         reservationId: String,
         onSuccess: () -> Unit,
@@ -124,6 +142,10 @@ class FirestoreReservationRepository(
 
     /**
      * Completes an active reservation after its end date has passed.
+     *
+     * @param reservationId: ID of the reservation being completed.
+     * @param onSuccess: called when the reservation is completed.
+     * @param onFailure: called if the reservation cannot be completed.
      */
     override fun completeReservation(
         reservationId: String,
@@ -146,6 +168,17 @@ class FirestoreReservationRepository(
      *
      * Each booked night is stored separately to prevent overlapping
      * reservations for the same campsite.
+     *
+     * @param campsiteId: ID of the campsite being reserved.
+     * @param entrantId: ID of the entrant making the reservation.
+     * @param entrantName: Name of the entrant making the reservation.
+     * @param startDate: check-in date in yyyy-MM-dd format.
+     * @param endDate: check-out date in yyyy-MM-dd format.
+     * @param guests: Number of guests in the reservation.
+     * @param totalPrice: Total price of the reservation, or null if not provided.
+     * @param rulesAccepted: Whether the reservation rules have been accepted, or null.
+     * @param onSuccess: called when the reservation is saved.
+     * @param onFailure: called if validation or saving fails.
      */
 
     override fun createReservation(
@@ -238,7 +271,13 @@ class FirestoreReservationRepository(
         }
     }
 
-    /** Cancels an active reservation and releases its booked nights. */
+    /**
+     * Cancels an active reservation and releases its booked nights.
+     *
+     * @param reservationId: ID of the reservation being cancelled.
+     * @param onSuccess: called when the reservation is cancelled.
+     * @param onFailure: called if the reservation cannot be cancelled.
+     */
     override fun cancelReservation(
         reservationId: String,
         onSuccess: () -> Unit,
@@ -260,6 +299,11 @@ class FirestoreReservationRepository(
      *
      * The transaction verifies that each existing booked-night document
      * belongs to this reservation before deleting it.
+     *
+     * @param reservationId: ID of the reservation being updated.
+     * @param newStatus: new reservation status.
+     * @param onSuccess: called when the transaction succeeds.
+     * @param onFailure: called if the transaction fails.
      */
     private fun updateReservationStatus(
         reservationId: String,

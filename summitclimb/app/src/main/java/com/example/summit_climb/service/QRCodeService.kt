@@ -55,10 +55,10 @@ class QRCodeService {
      */
 
     /**
-     * Generates a unique QR Code
-     * @param campsite: the campsite that will be linked to the code
-     * @param size: width and height of the QR code in pixels (default = 512)
-     * @return a bitmap, or null if the id, size, or bitmap is not valid
+     * Generates a unique QR Code.
+     * @param campsiteID: the ID of the campsite that will be linked to the QR code.
+     * @param size: width and height of the QR code in pixels (default = 512).
+     * @return a bitmap, or null if the id, size, or bitmap is not valid.
      */
     fun generateQRCode(campsiteID: String, size: Int = 512): Bitmap? {
         if (campsiteID.isBlank() || size <= 0) {

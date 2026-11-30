@@ -33,9 +33,10 @@ class EntrantLotteryController(
 
     /**
      * Finds the lottery to show on a campsite's details screen.
+     * Checks for an open lottery before using the campsite's saved lottery ID.
      *
      * @param campsite: the campsite being viewed.
-     * @return the campsite's active lottery, or `null` if it has none.
+     * @return the campsite's active lottery, or null if none is found.
      */
     fun getActiveLotteryFor(campsite: Campsite): Lottery? {
         val lotteriesForCampsite = lotteryRepository.forCampsite(campsite.id)
@@ -124,13 +125,14 @@ class EntrantLotteryController(
         val lotteries = myEntries.mapNotNull { entry -> getLottery(entry.lotteryId) }
         return filterWonLotteriesInBookingPeriod(myEntries, lotteries)
     }
-
     /**
-     * Declines a won lottery for user, setting their entry to [com.example.summit_climb.model.WaitlistResult.DECLINED].
+     * Declines a won lottery by requesting that the user's entry
+     * be changed to [WaitlistResult.DECLINED].
+     *
      * @param lottery: lottery the user won.
      * @param myEntry: user's entry in that lottery.
-     * @return `null` if declined or [MESSAGE_CANNOT_DECLINE] if the entry is not WON
-     * or the booking period is over.
+     * @return null if the decline request is made, or
+     * [MESSAGE_CANNOT_DECLINE] if the user cannot decline.
      */
     fun declineWonLottery(lottery: Lottery, myEntry: WaitlistEntry): String? {
         if (!myEntry.action(lottery)) {

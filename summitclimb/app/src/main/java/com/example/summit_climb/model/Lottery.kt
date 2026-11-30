@@ -43,11 +43,21 @@ data class Lottery(
     val entrantCount: Int = 0,
     val status: LotteryStatus = LotteryStatus.OPEN
 ) {
-    //true if entrants can join or leave at this time
+    /**
+     * Checks whether the lottery is within its registration period.
+     *
+     * @param now: current time in milliseconds.
+     * @return true if registration is open based on the dates.
+     */
     fun isRegistrationOpen(now: Long = System.currentTimeMillis()): Boolean =
         now in registrationStart until registrationEnd
 
-    //true if winners can reserve or decline at this time
+    /**
+     * Checks whether the lottery is within its booking period.
+     *
+     * @param now: current time in milliseconds.
+     * @return true if the current time is within the booking period.
+     */
     fun isInBookingPeriod(now: Long = System.currentTimeMillis()): Boolean =
         now in bookingStart until bookingEnd
 }

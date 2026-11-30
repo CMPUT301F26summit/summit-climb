@@ -21,6 +21,14 @@ import java.util.Date
 /**
  * Displays a private conversation for admin review.
  * Messages cannot be edited or deleted from this screen.
+ * @param messages: messages belonging to the conversation.
+ * @param ownerName: name of the campsite owner.
+ * @param camperName: name of the entrant.
+ * @param campsiteName: name of the campsite.
+ * @param getUserName: retrieves a user's name using their ID.
+ * @param onBack: called when the admin taps Back.
+ * @param onViewOwner: called when the admin opens the owner's profile.
+ * @param onViewCamper: called when the admin opens the entrant's profile.
  */
 @Composable
 fun AdminConversationDetailsScreen(

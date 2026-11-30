@@ -7,6 +7,11 @@ import com.example.summit_climb.ui.owner.OwnerReservationDetailsScreen
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * Purpose: Tests the display of reservation details
+ * on the owner's reservation details screen.
+ */
+
 class OwnerReservationDetailsScreenTest {
 
     @get:Rule
@@ -32,16 +37,37 @@ class OwnerReservationDetailsScreenTest {
         composeTestRule.onNodeWithText("Ava Thompson")
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("Dates: November 9–11, 2026")
+        composeTestRule.onNodeWithText("Confirmed")
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("Guests: 4")
+        composeTestRule.onNodeWithText("Dates")
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("Total: $90")
+        composeTestRule.onNodeWithText("November 9–11, 2026")
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("Campsite rules: Accepted")
+        composeTestRule.onNodeWithText("Length of stay")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("2 nights")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Guests")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("4")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Total price")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("$90")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Campsite rules")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Accepted")
             .assertIsDisplayed()
     }
 }

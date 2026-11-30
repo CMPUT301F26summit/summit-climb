@@ -34,6 +34,12 @@ import com.example.summit_climb.model.UserRole
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessaging
+
+/**
+ * Purpose: Displays the app's landing screen and handles
+ * user authentication, admin access and FCM token registration.
+ */
+
 /**
  * Background image shown behind the app's screens.
  */
@@ -72,6 +78,9 @@ private fun registerFcmToken(userId: String) {
  *
  * Login signs the user in anonymously and opens the campsite list.
  * Admin Access checks whether the signed-in user has the ADMIN role.
+ *
+ * @param navController: used to navigate to the campsite list.
+ * @param onAdminClick: called when admin access is verified.
  */
 @Composable
 fun HomeScreen(

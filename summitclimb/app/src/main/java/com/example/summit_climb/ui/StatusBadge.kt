@@ -11,10 +11,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Purpose: a small coloured pill showing a status (lottery,
-// reservation, waitlist).
+/**
+ * Purpose: a small colored pill showing a status (lottery, reservation, waitlist).
+ */
 
-/** A coloured pill with a short status word, like "Open" or "No Lottery". */
+/**
+ * A colored pill with a short status word, like "Open" or "No Lottery".
+ *
+ * @param text: status text displayed inside the badge.
+ * @param color: background color of the badge.
+ * @param modifier: modifier applied to the badge.
+ */
 @Composable
 fun StatusBadge(text: String, color: Color, modifier: Modifier = Modifier) {
     Text(

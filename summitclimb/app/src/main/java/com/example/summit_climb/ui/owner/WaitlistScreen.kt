@@ -54,12 +54,35 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Purpose: Displays entrants in a campsite's lottery waitlist.
+ * Updates the waitlist when entries change and allows
+ * owners to send notifications to entrants.
+ */
+
+/**
+ * Represents an entrant displayed on the waitlist.
+ *
+ * @property id: ID of the entrant.
+ * @property name: name of the entrant.
+ * @property joinedDate: formatted date the entrant joined the lottery.
+ */
 data class Entrant(
     val id: String,
     val name: String,
     val joinedDate: String
 )
 
+/**
+ * Loads the selected campsite's lottery and listens for waitlist changes.
+ *
+ * @param campsiteId: ID of the selected campsite.
+ * @param currentUserId: ID of the current owner.
+ * @param searchController: retrieves campsite information.
+ * @param ownerLotteryController: retrieves lotteries and waitlist entries.
+ * @param notificationController: sends notifications to entrants.
+ * @param onBack: called when the owner taps Back.
+ */
 @Composable
 fun WaitlistScreen(
     campsiteId: String,
@@ -191,6 +214,19 @@ fun WaitlistScreen(
     }
 }
 
+/**
+ * Displays the waitlist, lottery status and notification panel.
+ *
+ * @param campsiteName: name of the campsite.
+ * @param location: location of the campsite.
+ * @param entrants: entrants to display.
+ * @param lotteryStatus: current lottery status.
+ * @param entrantCount: number of entrants on the waitlist.
+ * @param winnersDrawnDate: formatted lottery registration end date.
+ * @param maxEntrants: maximum waitlist capacity, or null if unlimited.
+ * @param onBack: called when the owner taps Back.
+ * @param onSendNotification: called with the notification title and message.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WaitlistContent(
@@ -705,6 +741,12 @@ fun WaitlistContent(
         }
     }
 }
+
+/**
+ * Displays one entrant's name and the date they joined.
+ *
+ * @param entrant: entrant to display.
+ */
 @Composable
 fun EntrantRow(
     entrant: Entrant
@@ -760,6 +802,7 @@ fun EntrantRow(
     }
 }
 
+/** Displays the waitlist screen using sample data. */
 @Preview(showBackground = true)
 @Composable
 fun WaitlistScreenPreview() {

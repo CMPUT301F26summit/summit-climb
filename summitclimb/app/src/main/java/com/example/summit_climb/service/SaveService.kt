@@ -12,6 +12,7 @@ import android.net.Uri
 // at https://developer.android.com/training/data-storage/shared/media#kotlin 2026
 
 /** Purpose: saves the QR Code to the device gallery
+ *
  * @param context: Context used to access the device's MediaStore
  * @param bitmap: QR code bitmap to save to device
  * @param fileName: Unique filename to store QR Code under, based on the campsite ID
@@ -50,6 +51,14 @@ fun saveQRCodeToGallery(
     } ?: false
 }
 
+/**
+ * Saves a QR code image and opens the Android sharing menu.
+ *
+ * @param context: context used to save and share the image.
+ * @param bitmap: QR code image to share.
+ * @param fileName: filename used to save the image.
+ * @return true if the sharing menu opens successfully, otherwise false.
+ */
 fun shareQRCode(
     context: Context,
     bitmap: Bitmap,

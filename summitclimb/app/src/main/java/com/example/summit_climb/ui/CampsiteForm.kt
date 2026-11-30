@@ -51,6 +51,24 @@ import com.example.summit_climb.ui.owner.AmenityOption
  * This component only displays/updates field values. Each parent screen keeps
  * its own image upload, save/delete buttons, validation, and navigation.
  * It intentionally uses the existing amenities list and existing color palette.
+ *
+ * @param name: current campsite name.
+ * @param onNameChange: called when the name changes.
+ * @param location: current campsite location.
+ * @param onLocationChange: called when the location changes.
+ * @param price: current price per night.
+ * @param onPriceChange: called when the price changes.
+ * @param occupancy: maximum number of guests.
+ * @param onOccupancyChange: called when occupancy changes.
+ * @param description: current campsite description.
+ * @param onDescriptionChange: called when the description changes.
+ * @param amenities: currently selected amenities.
+ * @param onAmenitiesChange: called when selected amenities change.
+ * @param tags: current campsite tags.
+ * @param onTagsChange: called when tags are added or removed.
+ * @param rules: current campsite rules and policies.
+ * @param onRulesChange: called when rules change.
+ * @param modifier: modifier applied to the form.
  */
 @Composable
 fun CampsiteForm(

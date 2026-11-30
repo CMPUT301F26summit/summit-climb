@@ -1,12 +1,10 @@
-package com.example.summit_climb
+package com.example.summit_climb.controller
 
-import com.example.summit_climb.controller.NotificationController
 import com.example.summit_climb.data.NotificationRepository
 import com.example.summit_climb.model.Notification
 import com.example.summit_climb.model.NotificationType
 import com.example.summit_climb.ui.Routes
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert
 import org.junit.Test
 
 class NotificationControllerTest {
@@ -98,7 +96,7 @@ class NotificationControllerTest {
 
         controller.startListening()
 
-        assertEquals("user123", repository.listenedUserId)
+        Assert.assertEquals("user123", repository.listenedUserId)
     }
 
     @Test
@@ -117,8 +115,8 @@ class NotificationControllerTest {
 
         repository.addNotification(notification)
 
-        assertEquals(1, controller.notifications.size)
-        assertEquals("notification1", controller.notifications[0].id)
+        Assert.assertEquals(1, controller.notifications.size)
+        Assert.assertEquals("notification1", controller.notifications[0].id)
     }
 
     @Test
@@ -138,7 +136,7 @@ class NotificationControllerTest {
             Notification(id = "3", read = false)
         )
 
-        assertEquals(2, controller.unreadCount)
+        Assert.assertEquals(2, controller.unreadCount)
     }
 
     @Test
@@ -148,7 +146,7 @@ class NotificationControllerTest {
 
         controller.markRead("notification123")
 
-        assertEquals("notification123", repository.markedReadId)
+        Assert.assertEquals("notification123", repository.markedReadId)
     }
 
     @Test
@@ -162,7 +160,7 @@ class NotificationControllerTest {
         repository.addNotification(notification)
         repository.removeNotification(notification)
 
-        assertEquals(0, controller.notifications.size)
+        Assert.assertEquals(0, controller.notifications.size)
     }
 
     @Test
@@ -179,7 +177,7 @@ class NotificationControllerTest {
             Notification(id = "new", timestamp = 200L)
         )
 
-        assertEquals(
+        Assert.assertEquals(
             listOf("new", "old"),
             controller.notifications.map { it.id }
         )
@@ -196,11 +194,11 @@ class NotificationControllerTest {
             Notification(id = "notification1", read = false)
         )
 
-        assertEquals(1, controller.unreadCount)
+        Assert.assertEquals(1, controller.unreadCount)
 
         controller.markRead("notification1")
 
-        assertEquals(0, controller.unreadCount)
+        Assert.assertEquals(0, controller.unreadCount)
     }
 
     @Test
@@ -218,7 +216,7 @@ class NotificationControllerTest {
             Notification(id = "notification1", text = "Updated message")
         )
 
-        assertEquals(
+        Assert.assertEquals(
             "Updated message",
             controller.notifications.first().text
         )
@@ -231,7 +229,7 @@ class NotificationControllerTest {
 
         val notification = Notification(type = NotificationType.LOTTERY_WIN)
 
-        assertEquals("entrantLotteries", controller.destinationFor(notification))
+        Assert.assertEquals("entrantLotteries", controller.destinationFor(notification))
     }
 
     @Test
@@ -241,6 +239,6 @@ class NotificationControllerTest {
 
         val notification = Notification(type = NotificationType.RESERVATION_UPDATE)
 
-        assertEquals(Routes.MY_RESERVATIONS, controller.destinationFor(notification))
+        Assert.assertEquals(Routes.MY_RESERVATIONS, controller.destinationFor(notification))
     }
 }

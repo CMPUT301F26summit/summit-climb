@@ -27,6 +27,15 @@ import android.util.Log
  *
  * Allows the current user to view conversation history
  * and send new messages.
+ *
+ * @param currentUserId: [com.example.summit_climb.model.User.userId] of person using the app.
+ * @param recipientName: name of the recipient
+ * @param campsiteName: name of the campsite
+ * @param messages: list of messages exchanged
+ * @param onSendMessage: called when a message is sent
+ * @param onBack: called when the back button is pressed
+ * @param isSending: whether the message is being sent
+ * @param error: error message, if any
  */
 @Composable
 fun ConversationScreen(

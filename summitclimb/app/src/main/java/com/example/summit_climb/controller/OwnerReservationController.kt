@@ -7,13 +7,28 @@ import com.example.summit_climb.model.Notification
 import com.example.summit_climb.model.NotificationType
 import com.example.summit_climb.data.ReservationRepository
 
-// Repositories are passed in so we can use fake ones for testing
+/**
+ * Purpose: Handles reservation management for campsite owners.
+ *
+ * Retrieves booked dates and reservations, rejects reservations,
+ * and completes reservations after the stay has ended.
+ * Uses repositories to access reservation and notification data.
+ *
+ * @param repository: stores and retrieves reservations.
+ * @param notificationRepository: sends reservation notifications.
+ */
 
 class OwnerReservationController(
     private val repository: ReservationRepository, // Private so it can't be accessed from outside
     private val notificationRepository: NotificationRepository
 ){
-
+    /**
+     * Gets the booked date ranges for a campsite.
+     *
+     * @param campsiteId: ID of the campsite.
+     * @param onSuccess: called with a list of start and end date pairs.
+     * @param onFailure: called if booked dates cannot be loaded.
+     */
     fun getBookedDates(
         campsiteId: String,
         onSuccess: (List<Pair<String, String>>) -> Unit,  // List of start and end dates (in a pair)
@@ -23,6 +38,13 @@ class OwnerReservationController(
         // Passes both callbacks to the repository so it can return the result or error
         repository.getBookedDates(campsiteId, onSuccess, onFailure)
     }
+    /**
+     * Gets all reservations associated with a campsite.
+     *
+     * @param campsiteId: ID of the campsite.
+     * @param onSuccess: called with the list of reservations.
+     * @param onFailure: called if reservations cannot be loaded.
+     */
     fun getReservationsByCampsite(
         campsiteId: String,
         onSuccess: (List<Reservation>) -> Unit, // List of reservations if success
@@ -30,7 +52,16 @@ class OwnerReservationController(
     ){
         repository.getReservationsByCampsite(campsiteId, onSuccess, onFailure)
     }
-
+    /**
+     * Rejects a reservation and sends a notification to the entrant.
+     *
+     * @param reservationId: ID of the reservation being rejected.
+     * @param entrantId: ID of the entrant receiving the notification.
+     * @param campsiteId: ID of the reserved campsite.
+     * @param onSuccess: called when the reservation is rejected.
+     * @param onFailure: called if the reservation cannot be rejected.
+     * @param campsiteName: campsite name shown in the notification.
+     */
     fun rejectReservation(
         reservationId: String,
         entrantId: String,
@@ -63,7 +94,15 @@ class OwnerReservationController(
             onFailure = onFailure
         )
     }
-
+    /**
+     * Completes a reservation after its end date has passed.
+     * Sends a rating request notification to the entrant.
+     *
+     * @param reservation: reservation to complete.
+     * @param campsiteName: campsite name shown in the notification.
+     * @param onSuccess: called when the reservation is completed.
+     * @param onFailure: called if the reservation cannot be completed.
+     */
     fun completeReservation(
         reservation: Reservation,
         campsiteName: String,

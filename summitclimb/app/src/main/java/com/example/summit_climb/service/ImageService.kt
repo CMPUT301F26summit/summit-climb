@@ -9,6 +9,8 @@ import java.util.UUID
  * Purpose: uploads and deletes images in Firebase Storage.
  * Screens load images by giving the saved URL to an image loader (like Coil's AsyncImage),
  * so this class only needs to hand back that URL.
+ *
+ * @param storage: Firebase Storage used to upload and delete images.
  */
 
 // Uploads and deletes images (campsite photos, profile pictures).
@@ -19,6 +21,9 @@ class ImageService(
     /**
      * uploads an image picked from the phone into a folder and also
      * calls onDone with the image's download URL, or null if the upload failed
+     * @param imageUri: URI of the selected image.
+     * @param folder: storage folder for the image.
+     * @param onDone: called with the download URL or null if unsuccessful.
      */
     fun upload(imageUri: Uri, folder: String, onDone: (String?) -> Unit) {
         val ref = storage.reference.child("$folder/${UUID.randomUUID()}.jpg")
@@ -38,7 +43,13 @@ class ImageService(
             }
     }
 
-    // deletes an image using the URL that upload() returned
+    /**
+     * Deletes an image using its download URL.
+     *
+     * @param imageUrl: URL of the image to delete.
+     * @param onDone: called with true if deletion succeeds
+     * or there is no image to delete, otherwise false.
+     */
     fun delete(imageUrl: String, onDone: (Boolean) -> Unit = {}) {
         // Nothing to delete
         if (imageUrl.isBlank()) {

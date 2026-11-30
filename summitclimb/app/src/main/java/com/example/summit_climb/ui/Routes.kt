@@ -92,6 +92,12 @@ object Routes {
 
     const val ADMIN_PROFILE_DETAILS = "adminProfileDetails/{profileId}"
 
+    /**
+     * Builds the route to a user's profile details for admin review.
+     *
+     * @param profileId: ID of the selected user profile.
+     * @return the profile details route.
+     */
     fun adminProfileDetails(profileId: String): String {
         return "adminProfileDetails/$profileId"
     }
@@ -114,53 +120,63 @@ object Routes {
     fun campsiteDetails(campsiteId: String): String {
         return "entrantCampDetails/$campsiteId"
     }
-    /*
-        /** @return for example `"ownerCampsiteDetails/abc123"`.*/
-        fun ownerCampsiteDetails(campsiteId: String): String {
-            return "ownerCampsiteDetails/$campsiteId"
-        }*/
 
-    //testing
+    /**
+     * Builds the route to the owner's campsite details.
+     *
+     * @param campsiteId: ID of the selected campsite.
+     * @return the campsite details route.
+     */
     fun ownerCampsiteDetails(campsiteId: String): String {
         return OWNER_CAMPSITE_DETAILS.replace("{$CAMPSITE_ID_ARG}", campsiteId)
     }
 
-    /** @return for example `"ownerEditCampsite/abc123"`.*/
-    /* fun ownerEditCampsite(campsiteId: String): String {
-         return "ownerEditCampsite/$campsiteId"
-     }*/
-
-    // testing
+    /**
+     * Builds the route to edit a campsite.
+     *
+     * @param campsiteId: ID of the campsite to edit.
+     * @return the campsite editing route.
+     */
     fun ownerEditCampsite(campsiteId: String): String {
         return OWNER_EDIT_CAMPSITE.replace("{$CAMPSITE_ID_ARG}", campsiteId)
     }
 
-    /** @return for example `"ownerManageCamp/abc123"`.*/
-    /* fun ownerManageCampsite(campsiteId: String): String {
-         return "ownerManageCamp/$campsiteId"
-     }*/
-
-    //testing
+    /**
+     * Builds the route to the campsite management menu.
+     *
+     * @param campsiteId: ID of the selected campsite.
+     * @return the campsite management route.
+     */
     fun ownerManageCampsite(campsiteId: String): String {
         return OWNER_MANAGE_CAMPSITE.replace("{$CAMPSITE_ID_ARG}", campsiteId)
     }
 
-    /** @return for example `"ownerListLottery/abc123"`.*/
-    /*fun ownerListLottery(campsiteId: String): String {
-        return "ownerListLottery/$campsiteId"
-    }*/
-
-
-    //testing
+    /**
+     * Builds the route to create or edit a campsite lottery.
+     *
+     * @param campsiteId: ID of the selected campsite.
+     * @return the lottery creation route.
+     */
     fun ownerListLottery(campsiteId: String): String {
         return OWNER_LIST_LOTTERY.replace("{$CAMPSITE_ID_ARG}", campsiteId)
     }
 
-    /** @return for example `"ownerWaitlist/abc123"`.*/
+    /**
+     * Builds the route to a campsite's waitlist.
+     *
+     * @param campsiteId: ID of the selected campsite.
+     * @return the waitlist route.
+     */
     fun ownerWaitlist(campsiteId: String): String {
         return OWNER_WAITLIST.replace("{$CAMPSITE_ID_ARG}", campsiteId)
     }
 
+    /**
+     * Builds the route to the owner's reservations screen.
+     *
+     * @param campsiteId: ID of the selected campsite.
+     * @return the reservations route.
+     */
     fun ownerActiveReservations(campsiteId: String): String {
         return OWNER_ACTIVE_RESERVATIONS.replace(
             "{$CAMPSITE_ID_ARG}",
@@ -168,6 +184,12 @@ object Routes {
         )
     }
 
+    /**
+     * Builds the route to an individual reservation's details.
+     *
+     * @param reservationId: ID of the selected reservation.
+     * @return the reservation details route.
+     */
     fun ownerReservationDetails(reservationId: String): String {
         return OWNER_RESERVATION_DETAILS.replace(
             "{reservationId}",
@@ -175,13 +197,24 @@ object Routes {
         )
     }
 
+    /**
+     * Builds the route to the owner's sent notifications.
+     *
+     * @param campsiteId: ID of the selected campsite.
+     * @return the sent notifications route.
+     */
     fun ownerSentNotifications(campsiteId: String): String {
         return OWNER_SENT_NOTIFICATIONS.replace(
             "{$CAMPSITE_ID_ARG}",
             campsiteId
         )
     }
-
+    /**
+     * Builds the route to a campsite's QR code screen.
+     *
+     * @param campsiteId: ID of the selected campsite.
+     * @return the QR code management route.
+     */
     fun manageQRCode(campsiteId: String): String {
         return MANAGE_QR_CODE.replace(
             "{$CAMPSITE_ID_ARG}",
@@ -189,6 +222,13 @@ object Routes {
         )
     }
 
+    /**
+     * Builds the route to a conversation using encoded IDs.
+     *
+     * @param campsiteId: ID of the campsite associated with the conversation.
+     * @param recipientId: ID of the other user in the conversation.
+     * @return the conversation route.
+     */
     fun conversation(
         campsiteId: String,
         recipientId: String

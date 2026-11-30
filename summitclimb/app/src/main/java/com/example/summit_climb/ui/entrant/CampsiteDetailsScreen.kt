@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.LocalParking
@@ -35,12 +34,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Button
 import com.example.summit_climb.model.WaitlistEntry
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,6 +72,7 @@ import com.example.summit_climb.ui.noLotteryGrey
 
 import com.example.summit_climb.ui.Routes
 import com.example.summit_climb.ui.AvailabilityCalendar
+
 /**
  * The entrant's campsite details screen (US 01.01.05, 01.01.06, 01.02.01, 01.02.02, 01.13.01).
  * Styled like the owner's details screen ([com.example.summit_climb.ui.owner.OwnerCampsiteDetails]) but with entrant actions:
@@ -158,6 +156,7 @@ fun CampsiteDetailsScreen(
 
 /**
  * One amenity and its icon.
+ *
  * @property name: must match the text stored in [Campsite.amenities], for example "Parking".
  * @property iconRes: the amenity's icon in res/drawable.
  */
@@ -184,6 +183,7 @@ val amenityDrawables = listOf(
  * @param onBackClick: called when the user taps Back.
  * @param onJoinClick: called when the user taps "Join Lottery".
  * @param onLeaveClick: called when the user taps "Leave Lottery".
+ * @param onMessageOwnerClick: called when the owner's name is tapped.
  */
 @Composable
 fun CampsiteDetailsContent(
@@ -641,6 +641,8 @@ fun LotterySection(
 
 /**
  * Describes how full the waitlist is.
+ *
+ * @param lottery: lottery whose waitlist size is displayed.
  * @return for example `"12 joined"`, or `"12 of 50 spots taken"` if there is a cap.
  */
 fun formatWaitlistSize(lottery: Lottery): String {
@@ -653,6 +655,8 @@ fun formatWaitlistSize(lottery: Lottery): String {
 
 /**
  * Format time as a short date.
+ *
+ * @param timeMillis: timestamp in milliseconds to format.
  * @return for example `"Nov 3, 2026"`.
  */
 fun formatLotteryDate(timeMillis: Long): String {

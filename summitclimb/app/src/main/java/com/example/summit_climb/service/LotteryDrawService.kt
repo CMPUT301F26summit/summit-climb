@@ -9,19 +9,29 @@ import com.example.summit_climb.model.Notification
 import com.example.summit_climb.model.NotificationType
 import com.example.summit_climb.model.WaitlistResult
 
-/** Purpose: runs a lottery's draw once its registration period ends.
+/**
+ * Purpose: runs a lottery's draw once its registration period ends.
  * pickWinners and isDueForDraw hold the draw logic. runDueDraws uses them on every due lottery:
  * it claims the lottery so the draw only runs once, sets each entry WON or LOST,
  * and sends every entrant a LOTTERY_WIN or LOTTERY_LOSS notification.
  */
 
-//who won and who lost one draw
+/**
+ * Represents the results of a lottery draw.
+ *
+ * @property winners: IDs of the selected entrants.
+ * @property losers: IDs of the entrants who were not selected.
+ */
 data class DrawResult(
     val winners: List<String>,
     val losers: List<String>
 )
 
-// Picks lottery winners at random.
+/**
+ * Randomly selects lottery winners and processes lottery draws.
+ *
+ * @param random: random generator used to select winners.
+ */
 class LotteryDrawService(
     private val random: Random = Random.Default   // tests pass a fixed seed
 ) {
@@ -29,6 +39,9 @@ class LotteryDrawService(
     /**
      * picks winnerCount entrants at random and everyone else loses
      * if there are fewer entrants than winnerCount, everyone wins
+     * @param entrantIds: IDs of the entrants participating in the draw.
+     * @param winnerCount: number of winners to select.
+     * @return the winning and losing entrant IDs.
      */
     fun pickWinners(entrantIds: List<String>, winnerCount: Int): DrawResult {
         //Remove duplicates
@@ -38,7 +51,6 @@ class LotteryDrawService(
                 unique.add(id)
             }
         }
-
         // put everyone in a random order
         val shuffled = unique.shuffled(random)
 
@@ -65,13 +77,24 @@ class LotteryDrawService(
         return DrawResult(winners, losers)
     }
 
-    // true if registration has ended and the lottery hasn't been drawn yet
+    /**
+     * Checks whether a lottery is ready to be drawn.
+     *
+     * @param lottery: lottery to check.
+     * @param now: current time in milliseconds.
+     * @return true if registration has ended and the lottery is still open.
+     */
     fun isDueForDraw(lottery: Lottery, now: Long = System.currentTimeMillis()): Boolean =
         lottery.status == LotteryStatus.OPEN && now >= lottery.registrationEnd
 
     /**
      * runs the draw for every lottery that is due
      * each one is claimed first, so if many phones call this at once only one draws it
+     *
+     * @param lotteries: lotteries to check for upcoming draws.
+     * @param lotteryRepository: retrieves entries and saves lottery results.
+     * @param notificationRepository: sends lottery result notifications.
+     * @param now: current time in milliseconds.
      */
     fun runDueDraws(
         lotteries: List<Lottery>,
@@ -116,7 +139,14 @@ class LotteryDrawService(
         }
     }
 
-    // the win or lose notification for one entrant
+    /**
+     * Creates a lottery result notification for an entrant.
+     *
+     * @param lottery: lottery the notification relates to.
+     * @param entrantId: ID of the entrant receiving the notification.
+     * @param won: true if the entrant won, otherwise false.
+     * @return the win or loss notification.
+     */
     fun resultNotification(lottery: Lottery, entrantId: String, won: Boolean): Notification {
         var campsiteId = ""
         if (lottery.campsiteIds.isNotEmpty()) {

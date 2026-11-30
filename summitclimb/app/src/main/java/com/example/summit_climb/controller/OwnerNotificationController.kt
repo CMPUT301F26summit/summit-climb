@@ -7,15 +7,22 @@ import java.util.UUID
 
 /**
  * Handles notifications sent by campsite owners.
- *
  * Uses NotificationRepository to send messages to entrants,
  * notify waitlist members, and retrieve sent notifications.
+ *
+ * @param notificationRepository: stores and retrieves notifications.
  */
 class OwnerNotificationController(
     private val notificationRepository: NotificationRepository
 ) {
-
-    // Sends a message from a campsite owner to one entrant.
+    /**
+     * Sends a notification from a campsite owner to one entrant.
+     *
+     * @param ownerId: ID of the owner sending the notification.
+     * @param entrantId: ID of the entrant receiving it.
+     * @param campsiteId: campsite the notification relates to.
+     * @param message: text of the notification.
+     */
     fun messageEntrant(
         ownerId: String,
         entrantId: String,
@@ -43,6 +50,11 @@ class OwnerNotificationController(
      *
      * Recipient IDs are provided by the waitlist feature.
      * Notifications share a batch ID to identify them as one message.
+     *
+     * @param ownerId: ID of the owner sending the notification.
+     * @param entrantIds: IDs of the waitlisted entrants.
+     * @param campsiteId: campsite the notification relates to.
+     * @param message: text sent to the entrants.
      */
     fun notifyWaitlist(
         ownerId: String,
@@ -72,9 +84,12 @@ class OwnerNotificationController(
             )
         }
     }
-
-    // Retrieves notifications sent by a campsite owner, newest first.
-
+    /**
+     * Retrieves notifications sent by a campsite owner.
+     *
+     * @param ownerId: ID of the campsite owner.
+     * @return notifications sent by the owner.
+     */
     fun getSentNotifications(ownerId: String): List<Notification> {
         require(ownerId.isNotBlank()) { "Owner ID cannot be empty" }
 

@@ -35,6 +35,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Purpose: Displays notifications sent by an owner
+ * for a selected campsite, grouped by notification batch.
+ */
+
 private val charcoal = Color(0xFF36454F)
 private val greyBlue = Color(0xFFC9DEF3)
 private val titleColor = Color(0xFF233B4D)
@@ -210,6 +215,11 @@ fun SentNotificationsScreen(
 
 /**
  * Represents one grouped notification batch.
+ *
+ * @property title: notification title.
+ * @property message: notification message.
+ * @property timestamp: latest timestamp in the batch.
+ * @property recipientCount: number of unique recipients.
  */
 private data class SentNotificationBatch(
     val title: String,
@@ -315,6 +325,7 @@ private fun SentNotificationCard(
     }
 }
 
+/** Displays the sent notifications screen using sample data. */
 @Preview(showBackground = true)
 @Composable
 fun SentNotificationsScreenPreview() {

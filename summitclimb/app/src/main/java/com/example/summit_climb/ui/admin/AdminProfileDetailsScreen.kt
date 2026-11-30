@@ -66,6 +66,8 @@ import com.example.summit_climb.ui.lightBlue
 
 
 /**
+ * Purpose: Allows admins to view and manage a user's profile,
+ * account status, reservations and campsite listings.
  * One booking shown in the admin's reservations panel.
  *
  * @param id: reservation id.
@@ -80,6 +82,14 @@ data class AdminBookingView(
     val active: Boolean
 )
 
+/**
+ * Represents a campsite listing in the admin's profile details screen.
+ *
+ * @property id: ID of the campsite.
+ * @property name: name of the campsite.
+ * @property location: location of the campsite.
+ * @property status: current listing status.
+ */
 data class AdminCampsiteView(
     val id: String,
     val name: String,
@@ -328,8 +338,9 @@ private fun ProfileHeader(profile: AdminProfileView) {
                 "This member has been flagged",
                 fontSize = 10.sp,
                 color = Color.Red,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
             )
+            Spacer(Modifier.height(3.dp))
         }
     }
 }

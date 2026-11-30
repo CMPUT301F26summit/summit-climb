@@ -26,7 +26,26 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 
-// Contains reservation information displayed on the owner's.
+/**
+ * Purpose: Displays the owner's active, past and cancelled
+ * reservations for a selected campsite.
+ *
+ * Loads reservations through OwnerReservationController
+ * and allows owners to view or reject reservations.
+ */
+
+/**
+ * Contains reservation information displayed on the owner's screen.
+ *
+ * @property id: ID of the reservation.
+ * @property entrantName: name of the entrant.
+ * @property dates: formatted reservation date range.
+ * @property guests: number of guests.
+ * @property status: current reservation status.
+ * @property entrantId: ID of the entrant.
+ * @property campsiteId: ID of the reserved campsite.
+ * @property campsiteName: name of the reserved campsite.
+ */
 data class ReservationUiItem(
     val id: String,
     val entrantName: String,
@@ -38,6 +57,15 @@ data class ReservationUiItem(
     val campsiteName: String = ""
 )
 
+/**
+ * Loads reservations for a campsite and handles reservation rejection.
+ *
+ * @param campsiteId: ID of the selected campsite.
+ * @param campsiteName: name of the selected campsite.
+ * @param controller: loads and rejects reservations.
+ * @param onReservationClick: called with the selected reservation ID.
+ * @param onBackClick: called when the owner taps Back.
+ */
 @Composable
 fun OwnerReservationsFromFirestore(
     campsiteId: String,
@@ -57,13 +85,26 @@ fun OwnerReservationsFromFirestore(
         controller.getReservationsByCampsite(
             campsiteId = campsiteId,
             onSuccess = { result ->
+
+                val today = java.text.SimpleDateFormat(
+                    "yyyy-MM-dd",
+                    java.util.Locale.US
+                ).format(java.util.Date())
+
                 reservations = result.map { reservation ->
                     ReservationUiItem(
                         id = reservation.id,
                         entrantName = reservation.entrantName,
                         dates = "${reservation.startDate} - ${reservation.endDate}",
                         guests = reservation.guests,
-                        status = reservation.status,
+                        status = if (
+                            reservation.status == "ACTIVE" &&
+                            reservation.endDate < today
+                        ) {
+                            "COMPLETED"
+                        } else {
+                            reservation.status
+                        },
                         entrantId = reservation.entrantId,
                         campsiteId = reservation.campsiteId,
                         campsiteName = campsiteName
@@ -71,11 +112,6 @@ fun OwnerReservationsFromFirestore(
                 }
 
                 loading = false
-
-                val today = java.text.SimpleDateFormat(
-                    "yyyy-MM-dd",
-                    java.util.Locale.US
-                ).format(java.util.Date())
             },
             onFailure = { exception ->
                 error = exception.message ?: "Could not load reservations."
@@ -115,6 +151,15 @@ fun OwnerReservationsFromFirestore(
         }
     }
 }
+
+/**
+ * Displays reservations grouped into Active, Past and Cancelled tabs.
+ *
+ * @param reservations: reservations to display.
+ * @param onReservationClick: called with the selected reservation ID.
+ * @param onRejectClick: called when the owner confirms rejecting a reservation.
+ * @param onBackClick: called when the owner taps Back.
+ */
 @Composable
 fun OwnerReservationsScreen(
     reservations: List<ReservationUiItem>,

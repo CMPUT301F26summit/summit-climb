@@ -8,10 +8,7 @@ import com.example.summit_climb.model.Campsite
 import com.example.summit_climb.model.ListingStatus
 import com.example.summit_climb.model.User
 import com.example.summit_climb.model.UserRole
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -116,7 +113,7 @@ class AdminControllerTest {
 
         controller.checkAdmin { isAdmin -> result = isAdmin }
 
-        assertEquals(false, result)
+        Assert.assertEquals(false, result)
         verifyNoInteractions(userRepository)
     }
 
@@ -127,7 +124,7 @@ class AdminControllerTest {
 
         controller.checkAdmin { isAdmin -> result = isAdmin }
 
-        assertEquals(true, result)
+        Assert.assertEquals(true, result)
         verify(userRepository).getUser(eq(ADMIN_ID), any())
     }
 
@@ -138,7 +135,7 @@ class AdminControllerTest {
 
         controller.checkAdmin { isAdmin -> result = isAdmin }
 
-        assertEquals(false, result)
+        Assert.assertEquals(false, result)
     }
 
     //  updateProfiles
@@ -152,7 +149,7 @@ class AdminControllerTest {
         val stopUpdating = controller.updateProfiles(onProfiles = {}, onError = {})
         stopUpdating()
 
-        assertTrue(stopped)
+        Assert.assertTrue(stopped)
     }
 
     // setActive
@@ -163,7 +160,7 @@ class AdminControllerTest {
 
         controller.setActive(profile(ADMIN_ID), active = false) { error -> failure = error }
 
-        assertEquals(AdminController.MESSAGE_CANNOT_DEACTIVATE_SELF, failure?.message)
+        Assert.assertEquals(AdminController.MESSAGE_CANNOT_DEACTIVATE_SELF, failure?.message)
         verify(profilesRepository, never()).setActive(any(), any(), any())
     }
 
@@ -207,7 +204,7 @@ class AdminControllerTest {
 
         controller.deleteProfile(profile(ADMIN_ID)) { problem -> result = problem }
 
-        assertEquals(AdminController.MESSAGE_CANNOT_DELETE_SELF, result)
+        Assert.assertEquals(AdminController.MESSAGE_CANNOT_DELETE_SELF, result)
         verify(userRepository, never()).deleteUser(any(), any())
     }
 
@@ -224,11 +221,11 @@ class AdminControllerTest {
             result = problem
         }
 
-        assertNull(result)
+        Assert.assertNull(result)
         val deletedUser = argumentCaptor<User>()
         verify(userRepository).deleteUser(deletedUser.capture(), any())
-        assertEquals("user1", deletedUser.firstValue.userId)
-        assertEquals("https://example.com/u1.jpg", deletedUser.firstValue.profileImageUrl)
+        Assert.assertEquals("user1", deletedUser.firstValue.userId)
+        Assert.assertEquals("https://example.com/u1.jpg", deletedUser.firstValue.profileImageUrl)
     }
 
     @Test
@@ -242,7 +239,7 @@ class AdminControllerTest {
 
         controller.deleteProfile(profile("user1")) { problem -> result = problem }
 
-        assertEquals(AdminController.MESSAGE_DELETE_FAILED, result)
+        Assert.assertEquals(AdminController.MESSAGE_DELETE_FAILED, result)
     }
 
     // campsites
@@ -252,7 +249,7 @@ class AdminControllerTest {
         val campsites = listOf(completeCampsite("c1"), completeCampsite("c2", status = ListingStatus.PENDING))
         whenever(campsiteRepository.campsite).thenReturn(campsites)
 
-        assertEquals(campsites, controller.allCampsites())
+        Assert.assertEquals(campsites, controller.allCampsites())
     }
 
     @Test
@@ -267,7 +264,7 @@ class AdminControllerTest {
 
         controller.approveCampsite(campsite) { result -> saved = result }
 
-        assertEquals(true, saved)
+        Assert.assertEquals(true, saved)
         verify(campsiteRepository).updateListingStatus(
             eq("c1"),
             eq(ListingStatus.APPROVED),
@@ -312,7 +309,7 @@ class AdminControllerTest {
 
         controller.removeReview("", "res1", removeStars = false) { result -> saved = result }
 
-        assertEquals(false, saved)
+        Assert.assertEquals(false, saved)
         verifyNoInteractions(campsiteRepository)
     }
 
@@ -334,7 +331,7 @@ class AdminControllerTest {
 
         controller.removeReview("c1", "res1", removeStars = true) { result -> saved = result }
 
-        assertEquals(true, saved)
+        Assert.assertEquals(true, saved)
         verify(campsiteRepository).removeReview(eq("c1"), eq("res1"), eq(true), any())
     }
 
@@ -343,7 +340,8 @@ class AdminControllerTest {
     @Test
     fun runFlagging_flagsOnlyIncompleteUsersAndCampsitesThatAreNotFlaggedYet() {
         // firestore has these users
-        val completeUser = User(userId = "u1", name = "Alex", email = "a@x.com", phoneNumber = "7801234567")
+        val completeUser =
+            User(userId = "u1", name = "Alex", email = "a@x.com", phoneNumber = "7801234567")
         val noPhoneUser = User(userId = "u2", name = "Sam", email = "s@x.com")
         val alreadyFlaggedUser = User(userId = "u3", name = "", email = "", flagged = true)
         doAnswer { invocation ->
@@ -375,7 +373,10 @@ class AdminControllerTest {
         verify(campsiteRepository, never()).setFlagged(eq("c1"), any(), any())
         verify(campsiteRepository, never()).setFlagged(eq("c3"), any(), any())
 
-        assertEquals(AdminFlagging.FlagResult(usersFlagged = 1, campsitesFlagged = 1), result)
+        Assert.assertEquals(
+            AdminFlagging.FlagResult(usersFlagged = 1, campsitesFlagged = 1),
+            result
+        )
     }
 
     @Test
@@ -393,8 +394,8 @@ class AdminControllerTest {
             onError = { error = it }
         )
 
-        assertEquals("offline", error?.message)
-        assertFalse(finished)
+        Assert.assertEquals("offline", error?.message)
+        Assert.assertFalse(finished)
         verify(campsiteRepository, never()).loadAllCampsites(any(), any())
     }
 
@@ -409,21 +410,21 @@ class AdminControllerTest {
     fun filterProfiles_noFilters_returnsEveryProfileSortedByName() {
         val result = AdminController.filterProfiles(allProfiles)
 
-        assertEquals(listOf(alex, bea, chris), result)
+        Assert.assertEquals(listOf(alex, bea, chris), result)
     }
 
     @Test
     fun filterProfiles_searchText_matchesNameIgnoringCaseAndSpaces() {
         val result = AdminController.filterProfiles(allProfiles, searchText = "  ALEX ")
 
-        assertEquals(listOf(alex), result)
+        Assert.assertEquals(listOf(alex), result)
     }
 
     @Test
     fun filterProfiles_searchText_matchesEmail() {
         val result = AdminController.filterProfiles(allProfiles, searchText = "camp.ca")
 
-        assertEquals(listOf(bea, chris), result)
+        Assert.assertEquals(listOf(bea, chris), result)
     }
 
     @Test
@@ -431,15 +432,15 @@ class AdminControllerTest {
         val active = AdminController.filterProfiles(allProfiles, active = true)
         val deactivated = AdminController.filterProfiles(allProfiles, active = false)
 
-        assertEquals(listOf(alex, chris), active)
-        assertEquals(listOf(bea), deactivated)
+        Assert.assertEquals(listOf(alex, chris), active)
+        Assert.assertEquals(listOf(bea), deactivated)
     }
 
     @Test
     fun filterProfiles_flaggedOnly_keepsFlaggedProfiles() {
         val result = AdminController.filterProfiles(allProfiles, flaggedProfiles = true)
 
-        assertEquals(listOf(chris), result)
+        Assert.assertEquals(listOf(chris), result)
     }
 
     // filterCampsites
@@ -454,7 +455,7 @@ class AdminControllerTest {
     fun filterCampsites_noFilters_returnsEveryCampsiteSortedByName() {
         val result = AdminController.filterCampsites(allCampsites)
 
-        assertEquals(listOf(cedar, lakeside, summit), result)
+        Assert.assertEquals(listOf(cedar, lakeside, summit), result)
     }
 
     @Test
@@ -462,8 +463,8 @@ class AdminControllerTest {
         val byTag = AdminController.filterCampsites(allCampsites, searchText = "lake")
         val byLocation = AdminController.filterCampsites(allCampsites, searchText = "jasper")
 
-        assertEquals(listOf(lakeside), byTag)
-        assertEquals(listOf(lakeside), byLocation)
+        Assert.assertEquals(listOf(lakeside), byTag)
+        Assert.assertEquals(listOf(lakeside), byLocation)
     }
 
     @Test
@@ -471,15 +472,15 @@ class AdminControllerTest {
         val pending = AdminController.filterCampsites(allCampsites, status = ListingStatus.PENDING)
         val hidden = AdminController.filterCampsites(allCampsites, status = ListingStatus.HIDDEN)
 
-        assertEquals(listOf(lakeside), pending)
-        assertEquals(listOf(summit), hidden)
+        Assert.assertEquals(listOf(lakeside), pending)
+        Assert.assertEquals(listOf(summit), hidden)
     }
 
     @Test
     fun filterCampsites_flaggedOnly_keepsFlaggedCampsites() {
         val result = AdminController.filterCampsites(allCampsites, flaggedOnly = true)
 
-        assertEquals(listOf(summit), result)
+        Assert.assertEquals(listOf(summit), result)
     }
 
     companion object {

@@ -298,7 +298,13 @@ fun MyLotteriesContent(
     }
 }
 
-// one lottery card
+/**
+ * Displays a lottery card with its status and available actions.
+ *
+ * @param lottery: lottery information to display.
+ * @param onLeave: called when the entrant taps Leave Lottery.
+ * @param onConfirmReservation: called with the lottery ID when confirming a reservation.
+ */
 @Composable
 fun LotteryCard(
     lottery: LotteryUiItem,
@@ -400,7 +406,12 @@ fun lotteryCardFor(entry: WaitlistEntry, lottery: Lottery, campsiteName: String,
     return null
 }
 
-// the colour behind the status word
+/**
+ * Gets the background colour of the lottery status badge.
+ *
+ * @param status: current lottery status.
+ * @return the colour associated with the status.
+ */
 fun statusColor(status: String): Color {
     if (status == MyLotteriesText.PENDING) return lightOrange
     if (status == MyLotteriesText.WON) return lightGreen
@@ -420,39 +431,62 @@ object MyLotteriesText {
     const val CONFIRM_LEAVE = "Yes, leave lottery"
     const val CANCEL = "Cancel"
 
-    // message shown after leaving, shown as  "You left the lottery for Summit Camp."
+    /**
+     * Creates the message shown after leaving a lottery.
+     *
+     * @param campsiteName: name of the campsite.
+     * @return the confirmation message.
+     */
     fun left(campsiteName: String): String {
         return "You left the lottery for $campsiteName."
     }
 
     const val NOT_SELECTED = "You weren't selected this time."
 
-    // info line on a Pending card, shown as "Lottery closes December 1, 2026"
+    /**
+     * Creates the registration closing message.
+     *
+     * @param date: registration closing date.
+     * @return the formatted message.
+     */
     fun closes(date: String): String {
         return "Lottery closes $date"
     }
 
-    // info line on a Won card
+    /**
+     * Creates the booking period message for a winning entrant.
+     *
+     * @param start: booking period start date.
+     * @param end: booking period end date.
+     * @return the formatted booking period message.
+     */
     fun reserveBetween(start: String, end: String): String {
         return "You've been selected! Reserve between $start and $end."
     }
 }
 
-// Test tags on the My Lotteries screen, for UI tests.
 object MyLotteriesTags {
     const val MESSAGE = "lotteriesMessage"
     const val CONFIRM_LEAVE = "confirmLeaveButton"
 
+    /**
+     * @param lotteryId: ID of the lottery.
+     * @return the test tag for the Leave Lottery button.
+     */
     fun leave(lotteryId: String): String {
         return "leave_$lotteryId"
     }
 
+    /**
+     * @param lotteryId: ID of the lottery.
+     * @return the test tag for the Confirm Reservation button.
+     */
     fun confirm(lotteryId: String): String {
         return "confirm_$lotteryId"
     }
 }
 
-// Preview with sample data.
+/** Displays the My Lotteries screen using sample data. */
 @Preview(showBackground = true)
 @Composable
 fun MyLotteriesPreview() {
