@@ -1,0 +1,31 @@
+ANDROID REFERENCES
+
+Resources for the Android app: icons, UI testing, and picking or loading images from the gallery.
+
+
+ICONS
+
+Icons (API reference), Android Developers
+https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons
+
+Google Fonts: Material Symbols and Icons
+https://fonts.google.com/icons
+
+
+TESTING
+
+Testing your Compose layout, Android Developers
+https://developer.android.com/develop/ui/compose/testing
+
+
+PICKING AND LOADING IMAGES
+
+Load images (Compose quick guide), Android Developers
+https://developer.android.com/develop/ui/compose/quick-guides/content/load-images
+
+ActivityResultContracts.PickVisualMedia (API reference), Android Developers
+https://developer.android.com/reference/androidx/activity/result/contract/ActivityResultContracts.PickVisualMedia
+
+How to upload image from gallery in Android, Stack Overflow
+https://stackoverflow.com/questions/9107900/how-to-upload-image-from-gallery-in-android
+Note: this is an old question, so many answers use the legacy startActivityForResult approach. Prefer the photo picker above for new code.
