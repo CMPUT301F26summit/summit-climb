@@ -296,10 +296,6 @@ fun CampsiteDetailsContent(
             Text(campsite.rules, fontSize = 13.sp, lineHeight = 19.sp, color = charcoal)
         }
 
-        DetailsCard(title = "Cancellation policy") {
-            Text(campsite.cancellationPolicy, fontSize = 13.sp, lineHeight = 19.sp, color = charcoal)
-        }
-
         DetailsCard(title = "Reviews") {
             if (campsite.reviews.isEmpty()) {
                 Text(

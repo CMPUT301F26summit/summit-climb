@@ -35,7 +35,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import com.example.summit_climb.ui.AvailabilityCalendar
@@ -82,6 +84,39 @@ data class ReservationUiInfo(
     val reserved: Boolean
 )
 
+
+/**
+ * Turns a lottery time (milliseconds) into a calendar date on this phone.
+ * @param timeMillis: time in milliseconds
+ * @return the date in the phone's time zone.
+ */
+fun millisToLocalDate(timeMillis: Long): LocalDate {
+    return Instant.ofEpochMilli(timeMillis)
+        .atZone(ZoneId.systemDefault())
+        .toLocalDate()
+}
+
+/**
+ * Turns booked reservations into the nights they take.
+ * The check out day is not a night, so it stays free for the next guest.
+ *
+ * @param ranges: (check-in, check-out) pairs as `yyyy-MM-dd`, from ReservationController.getBookedDates.
+ * @return every booked night. Badly formatted ranges are skipped.
+ */
+fun nightsFromRanges(ranges: List<Pair<String, String>>): Set<LocalDate> {
+    val nights = mutableSetOf<LocalDate>()
+    for ((startText, endText) in ranges) {
+        val start = runCatching { LocalDate.parse(startText) }.getOrNull() ?: continue
+        val end = runCatching { LocalDate.parse(endText) }.getOrNull() ?: continue
+
+        var night = start
+        while (night.isBefore(end)) {
+            nights.add(night)
+            night = night.plusDays(1)
+        }
+    }
+    return nights
+}
 
 // how many nights between check in and check out
 fun nightsBetween(checkIn: LocalDate, checkOut: LocalDate): Long {
@@ -269,7 +304,7 @@ fun ReservationContent(
                     selectedDate = checkOut ?: checkIn ?: info.bookingStart,
                     rangeDates = stay,
                     onDateSelected = {
-                        tapped ->
+                            tapped ->
                         if (tapped != null) {
                             val picked = nextSelection(checkIn, checkOut, tapped)
                             checkIn = picked.first
@@ -316,8 +351,8 @@ fun ReservationContent(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF245C86),
                         disabledContainerColor = Color(0xFFC9DEF3)
-                ))
-                    {
+                    ))
+                {
                     Text(
                         text = ReservationText.CONFIRM_BUTTON,
                         color = if (problem == null) Color.White
