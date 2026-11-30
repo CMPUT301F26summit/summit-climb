@@ -24,3 +24,13 @@ Resources for the Summit Android app: icons, UI testing, and picking or loading 
 | 4 | [Load images (Compose quick guide)](https://developer.android.com/develop/ui/compose/quick-guides/content/load-images) | Android Developers |
 | 5 | [ActivityResultContracts.PickVisualMedia (API reference)](https://developer.android.com/reference/androidx/activity/result/contract/ActivityResultContracts.PickVisualMedia) | Android Developers |
 | 6 | [How to upload image from gallery in Android](https://stackoverflow.com/questions/9107900/how-to-upload-image-from-gallery-in-android) | Stack Overflow |
+
+## Generative AI Disclosure
+
+OpenAI ChatGPT (https://chatgpt.com/) was used by Saba Karaman as a development resource throughout the project.
+
+AI was primarily used for implementation assistance when encountering difficulties, troubleshooting errors, debugging, reviewing code, and refining UI functionality.
+
+AI was used more extensively for generating and refining automated unit and instrumented UI tests.
+
+AI-generated code and suggestions were reviewed, adapted where necessary, and tested before being incorporated into the project. Relevant AI-assisted code is acknowledged through source-code citations.

@@ -7,6 +7,7 @@ Welcome to Summit, a modern Android app for lottery-based campsite reservations.
 * [Features](#features)
 * [Wiki](#wiki-page) 
 * [License](#license)
+* [Generative AI Disclosure](#generative-ai-disclosure)
 ***
 
 ### Overview
@@ -30,6 +31,15 @@ This wiki page contains everything you need to know about our app, including sto
 Our project planning board: 
 
 [Summit Project Board](https://github.com/orgs/CMPUT301F26summit/projects/4)
+***
+### Generative AI Disclosure
+
+OpenAI ChatGPT (https://chatgpt.com/) was used by Saba Karaman as a development resource throughout the project.
+
+AI assistance was primarily used for troubleshooting, debugging, resolving compilation errors, implementation guidance, UI refinement and code review. AI was used more extensively for generating and refining unit and instrumented UI tests.
+
+AI-generated code and suggestions were reviewed, adapted where necessary, and tested during development. AI-assisted code is acknowledged through citations in the relevant source files.
+
 ***
 ### License 
 
