@@ -33,7 +33,8 @@ import com.example.summit_climb.ui.charcoal
 import com.example.summit_climb.ui.theme.screenBackground
 
 /**
- * The content for each policy
+ * Purpose: Stores the app's policies and guidelines
+ * and displays the selected policy to the user.
  *
  * @property code: references the specific policy
  * @property title: the title of the policy
@@ -96,6 +97,8 @@ val CURRENT_POLICIES = mutableListOf(TERMS_OF_SERVICE, PRIVACY_POLICY, DATA_USE,
 
 /**
  * Purpose: displays the title and description of each policy (US 01.11.01)
+ *
+ * @param navController: used to return to the policies screen.
  * @param policyCode: specific code associated with a policy to direct towards appropriate screen
  */
 @Composable

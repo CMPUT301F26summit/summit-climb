@@ -67,20 +67,6 @@ class CampsiteRepository {
         return _campsites.find { campsite -> campsite.id == campsiteId }
     }
 
-    fun fetchCampsite(campsiteId: String, onResult: (Campsite?) -> Unit) {
-        if (campsiteId.isBlank()) {
-            onResult(null)
-            return
-        }
-        campRef.document(campsiteId).get()
-            .addOnSuccessListener { doc ->
-                val campsite = doc.toObject(Campsite::class.java)
-                campsite?.id = doc.id
-                onResult(campsite)
-            }
-            .addOnFailureListener { onResult(null) }
-    }
-
     /**
      * Gets every campsite with listing status [com.example.summit_climb.model.ListingStatus.APPROVED].
      * Entrant searches start from this list. [com.example.summit_climb.controller.CampsiteSearchController.filterCampsites]
@@ -89,7 +75,6 @@ class CampsiteRepository {
     fun approvedCampsites(): List<Campsite> {
         return _campsites.filter { campsite -> campsite.listingStatus == ListingStatus.APPROVED }
     }
-
     /**
      * Saves a rating and review for a specific reservation.
      *
@@ -380,10 +365,10 @@ class CampsiteRepository {
             UserRepository().removeOwnerRole(userId)
         }
     }
-
     /**
      * Checks if the user has any approved listings, if not owner role is removed.
-     * @param userId: campsite to delete.
+     *
+     * @param ownerId: ID of the owner whose approved listings are checked.
      */
     fun campStatusCheck(ownerId: String) {
         Log.d("checkCamp", "check called for '$ownerId'")
@@ -399,7 +384,11 @@ class CampsiteRepository {
             users.addOwnerRole(ownerId)
         }
     }
-
+    /**
+     * Removes a campsite from the local campsite list.
+     *
+     * @param campsiteId: ID of the campsite to remove.
+     */
     fun removeCampsite(campsiteId: String) {
         _campsites.removeAll { it.id == campsiteId }
     }

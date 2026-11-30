@@ -46,35 +46,25 @@ import com.example.summit_climb.data.UserRepository
 
 
 //testing (ignore, just to show ui)
-import com.example.summit_climb.model.ListingStatus
-import com.example.summit_climb.data.SampleData
 import androidx.compose.runtime.LaunchedEffect
-import com.example.summit_climb.ui.entrant.LotteryUiItem
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.summit_climb.controller.NotificationController
 import com.example.summit_climb.controller.OwnerLotteryController
 import com.example.summit_climb.controller.OwnerNotificationController
 import com.example.summit_climb.ui.entrant.MyLotteriesScreen
 import com.example.summit_climb.ui.entrant.MyReservationsText
-import com.example.summit_climb.model.WaitlistResult
 import com.example.summit_climb.ui.entrant.NotificationsScreen
 import com.example.summit_climb.ui.owner.WaitlistScreen
 import com.example.summit_climb.ui.owner.OwnerReservationsFromFirestore
 import com.example.summit_climb.controller.OwnerReservationController
 import com.example.summit_climb.controller.ProfileController
 import com.example.summit_climb.model.LotteryStatus
-import com.example.summit_climb.ui.owner.Entrant
-import com.google.firebase.firestore.FirebaseFirestore
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
-import com.example.summit_climb.data.FirestoreReservationRepository
 import com.example.summit_climb.model.Reservation
 import com.example.summit_climb.ui.entrant.MyReservationUiItem
 import com.example.summit_climb.ui.entrant.MyReservationsContent
@@ -83,13 +73,24 @@ import java.time.temporal.ChronoUnit
 import com.example.summit_climb.ui.entrant.PoliciesScreen
 import com.example.summit_climb.ui.entrant.PolicyDetailsScreen
 import com.example.summit_climb.model.Notification
-import com.example.summit_climb.model.NotificationType
 import com.example.summit_climb.ui.owner.OwnerReservationDetailsScreen
 import com.example.summit_climb.controller.ConversationController
+
+/**
+ * Purpose: Manages navigation between entrant and owner screens.
+ * Connects screens to controllers and handles navigation arguments,
+ * user actions and the bottom navigation bar.
+ */
 
 val campsiteIdArgs = listOf(
     navArgument(Routes.CAMPSITE_ID_ARG) { type = NavType.StringType }
 )
+
+/**
+ * Retrieves the campsite ID from the navigation arguments.
+ *
+ * @return the campsite ID, or an empty string if unavailable.
+ */
 
 fun NavBackStackEntry.campsiteId(): String {
     return arguments?.getString(Routes.CAMPSITE_ID_ARG).orEmpty()
@@ -103,6 +104,14 @@ fun NavBackStackEntry.campsiteId(): String {
  * @param searchController: passed to campsite list and details screens.
  * @param lotteryController: passed to campsite details and My Lotteries screens.
  * @param currentUserId: [com.example.summit_climb.model.User.userId] of person using the app.
+ * @param ownerCampsiteController: manages the owner's campsite listings.
+ * @param notificationController: manages user notifications.
+ * @param reservationController: manages owner reservations.
+ * @param ownerLotteryController: manages the owner's lotteries.
+ * @param entrantReservationController: manages entrant reservations.
+ * @param ownerNotificationController: retrieves notifications sent by owners.
+ * @param userRepository: provides user information.
+ * @param onOpenAdmin: called when the user opens the admin section.
  */
 @Composable
 fun AppNavigation(

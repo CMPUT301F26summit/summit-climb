@@ -10,7 +10,7 @@ import com.example.summit_climb.model.NotificationType
 import com.example.summit_climb.ui.Routes
 
 /**
- * Manages the current user's notifications
+ * Purpose: Manages the current user's notifications
  *
  * Listens for notification updates, tracks unread notifications,
  * marks notifications as read, and determined navigation destination
@@ -128,7 +128,12 @@ class NotificationController(
         sentNotifications.clear()
     }
 
-    // adds one notification in the right spot so the list stays newest first
+    /**
+     * Adds a notification while keeping the list ordered newest first.
+     * Skips notifications that are already in the list.
+     *
+     * @param notification: notification to add.
+     */
     private fun addNewestFirst(notification: Notification) {
         if (notifications.any { it.id == notification.id }) return   // never add twice
         val index = notifications.indexOfFirst { it.timestamp < notification.timestamp }
@@ -143,7 +148,16 @@ class NotificationController(
     fun markRead(notificationId: String) {
         repository.markRead(notificationId)
     }
-
+    /**
+     * Sends a notification to a group of entrants for a campsite.
+     * Duplicate recipient IDs are removed before sending.
+     * Notifications from the same group share a batch ID.
+     *
+     * @param campsiteId: campsite the notification relates to.
+     * @param recipientIds: IDs of the entrants receiving the notification.
+     * @param title: title of the notification.
+     * @param message: text of the notification.
+     */
     fun sendToEntrants(
         campsiteId: String,
         recipientIds: List<String>,

@@ -79,6 +79,14 @@ import com.example.summit_climb.ui.campsiteIdArgs
  * Known Issues:
  *  - Some notifications types do not have navigation destination yet.
  *  - Notifications are not displayed in the phone's notification bar.
+ *
+ * @param controller: loads and manages the user's notifications.
+ * @param navController: used to navigate between screens.
+ * @param notificationsEnabled: whether the user has enabled notifications.
+ * @param onEnableNotifications: called when the user enables notifications.
+ * @param searchController: retrieves campsite details and submits ratings.
+ * @param entrantReservationController: verifies the entrant's reservations.
+ * @param currentUserId: ID of the current user.
  */
 
 @Composable

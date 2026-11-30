@@ -81,8 +81,18 @@ import com.example.summit_climb.controller.ReservationController
 import java.time.LocalDate
 import com.example.summit_climb.ui.AvailabilityCalendar
 
+/**
+ * Purpose: Allows owners to edit or delete an existing campsite
+ * and manage its available dates, images and listing information.
+ */
 
-/** Holds the amenities for editing */
+/**
+ * Holds the amenities for editing.
+ *
+ * @property key: value used to identify the amenity.
+ * @property label: amenity name displayed to the user.
+ * @property icon: icon representing the amenity.
+ */
 data class AmenityOption(val key: String, val label: String, val icon: ImageVector)
 
 val AllAmenities = listOf(

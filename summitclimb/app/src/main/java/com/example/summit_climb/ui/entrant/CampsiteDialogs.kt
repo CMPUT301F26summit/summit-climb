@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.summit_climb.ui.charcoal
 
+/**
+ * Purpose: Displays dialogs for checking scanned campsite QR codes,
+ * showing matching campsites and reporting unsuccessful scans.
+ */
 private val campsiteBlue = Color(0xFF245C86)
 
 /**

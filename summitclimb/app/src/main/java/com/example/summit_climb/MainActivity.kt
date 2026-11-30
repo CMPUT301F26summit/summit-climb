@@ -46,8 +46,22 @@ import com.example.summit_climb.ui.AdminNavigation
 import com.example.summit_climb.service.LotteryDrawService
 import com.google.firebase.messaging.FirebaseMessaging
 
-
+/**
+ * Purpose: Main entry point of the application.
+ *
+ * Initializes Firebase, repositories and controllers.
+ * Handles user authentication, account status, notification setup
+ * and navigation between the main app and admin section.
+ */
 class MainActivity : ComponentActivity() {
+
+    /**
+     * Initializes the application when the activity is created.
+     * Sets up dependencies, authenticates the user and loads the
+     * appropriate screens.
+     *
+     * @param savedInstanceState: previously saved activity state, if available.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
 
         super.onCreate(savedInstanceState)

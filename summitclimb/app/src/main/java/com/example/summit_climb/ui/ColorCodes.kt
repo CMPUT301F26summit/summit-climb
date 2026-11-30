@@ -2,6 +2,11 @@ package com.example.summit_climb.ui
 
 import androidx.compose.ui.graphics.Color
 
+/**
+ * Purpose: Defines the shared colour palette used throughout
+ * the app to maintain a consistent UI design.
+ */
+
 // ---- Colors from info_doc_summit-climb-2026 (same as OwnerCampsiteDetails) ----
 val charcoal = Color(0xFF36454F)
 val lightGreen = Color(0xFF96B38E)

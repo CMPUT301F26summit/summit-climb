@@ -20,6 +20,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+/**
+ * Purpose: Displays the details of an individual reservation
+ * and allows owners to message entrants or reject active reservations.
+ *
+ * @param entrantName: name of the entrant.
+ * @param dates: reservation date range.
+ * @param nights: number of nights reserved.
+ * @param guests: number of guests.
+ * @param totalPrice: formatted total reservation price.
+ * @param status: current reservation status.
+ * @param rulesAccepted: whether the entrant accepted the campsite rules.
+ * @param onMessageClick: called with the message entered by the owner.
+ * @param onRejectClick: called when the owner confirms rejection.
+ * @param onBackClick: called when the owner taps Back.
+ * @param onConversationClick: opens the conversation with the entrant, if available.
+ */
 @Composable
 fun OwnerReservationDetailsScreen(
     entrantName: String,

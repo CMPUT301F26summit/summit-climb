@@ -429,8 +429,10 @@ fun CampsiteListContent(
 
 /**
  * Top row has title  and the notifications bell
+ *
  * @param onNotificationsClick: called when user taps bell.
  * @param onBackClick: called when user taps back button.
+ * @param onMessagesClick: called when the user taps the messages button.
  */
 @Composable
 fun CampsiteListHeader(
@@ -740,7 +742,9 @@ private fun parseFilterDate(text: String): LocalDate? {
 
 /**
  * Formats a campsite's rating for display.
+ *
  * @return for example "Rating: 4.5 ★" or "No ratings yet" if nobody has rated it.
+ * @param campsite: campsite whose rating is displayed.
  */
 fun formatCampsiteRating(campsite: Campsite): String {
     if (campsite.ratings.isEmpty()) {
@@ -792,6 +796,8 @@ object CampsiteListTags {
 
     /**
      * Tag of one campsite's card in list.
+     *
+     * @param campsiteId: ID of the campsite.
      * @return for example `"campsiteCard_sample-cedar-valley"`.
      */
     fun campsiteCard(campsiteId: String): String {

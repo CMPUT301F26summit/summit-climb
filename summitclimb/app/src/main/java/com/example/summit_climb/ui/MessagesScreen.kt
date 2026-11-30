@@ -22,6 +22,14 @@ import java.util.Date
 
 /**
  * Displays the current user's conversations.
+ *
+ * @param currentUserId: ID of the current user.
+ * @param conversations: most recent message from each conversation.
+ * @param getUserName: retrieves a user's name using their ID.
+ * @param getCampsiteName: retrieves a campsite's name using its ID.
+ * @param onConversationClick: called with the campsite ID and other user's ID.
+ * @param onBack: called when the user taps Back.
+ * @param error: error message to display, if any.
  */
 @Composable
 fun MessagesScreen(

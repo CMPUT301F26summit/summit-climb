@@ -76,19 +76,39 @@ import java.time.format.DateTimeFormatter
 
 private val fieldDateFormat = DateTimeFormatter.ofPattern("MMM d, yyyy")
 
-// the first moment of a picked day on this phone (used for start dates)
+/**
+ * Converts a date to the start of that day.
+ *
+ * @param date: selected date.
+ * @return start of the day in milliseconds using the device's time zone.
+ */
 fun startOfDay(date: LocalDate): Long =
     date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-// the first moment of the NEXT day, so the whole picked day is included  (used for end dates)
+/**
+ * Converts a date to the start of the following day.
+ *
+ * @param date: selected end date.
+ * @return start of the following day in milliseconds.
+ */
 fun endOfDay(date: LocalDate): Long =
     date.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-// the day a start time falls on (edit mode)
+/**
+ * Converts a start timestamp back to a date.
+ *
+ * @param millis: start timestamp in milliseconds.
+ * @return the corresponding local date.
+ */
 fun dayOfStart(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
 
-// the last day an end time covers (edit mode, undoes endOfDay)
+/**
+ * Converts an exclusive end timestamp back to the last included date.
+ *
+ * @param millis: end timestamp in milliseconds.
+ * @return the last included local date.
+ */
 fun dayOfEnd(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis - 1).atZone(ZoneId.systemDefault()).toLocalDate()
 
@@ -507,12 +527,18 @@ object CreateLotteryTags {
     const val MESSAGE = "createLotteryMessage"
     const val SAVE = "saveLotteryButton"
 
+    /**
+     * Generates a test tag for a campsite checkbox.
+     *
+     * @param campsiteId: ID of the campsite.
+     * @return the campsite checkbox test tag.
+     */
     fun campsite(campsiteId: String): String {
         return "lotteryCampsite_$campsiteId"
     }
 }
 
-// Preview with sample data.
+/** Displays the lottery creation screen using sample data. */
 @Preview(showBackground = true)
 @Composable
 fun CreateLotteryPreview() {

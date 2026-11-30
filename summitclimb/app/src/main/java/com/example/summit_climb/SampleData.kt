@@ -9,6 +9,13 @@ import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import java.time.LocalDate
 
+/**
+ * Purpose: Provides sample campsite and lottery data
+ * for testing and demonstrating the application.
+ *
+ * Uploads missing sample data to Firestore without
+ * overwriting existing documents.
+ */
 object SampleData {
 
     private const val TAG = "SampleData"
@@ -17,6 +24,12 @@ object SampleData {
     private const val SAMPLE_OWNER_ID = "sample-owner"
     private const val ONE_DAY = 24L * 60 * 60 * 1000
 
+    /**
+     * Uploads sample campsites and lotteries to Firestore
+     * if their documents do not already exist.
+     *
+     * @param db: Firestore instance used to store sample data.
+     */
     fun uploadIfMissing(db: FirebaseFirestore) {
         val now = System.currentTimeMillis()
 

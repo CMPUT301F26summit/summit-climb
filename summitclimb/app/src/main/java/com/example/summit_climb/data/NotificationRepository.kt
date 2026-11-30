@@ -9,10 +9,16 @@ interface NotificationRepository {
     /** Returns all notifications and updates when Firestore changes */
     val notifications: List<Notification>
 
-    /** Saves a new notification to Firestore */
+    /** Saves a new notification to Firestore
+     *
+     * @param notification Notification to save
+     */
     fun send(notification: Notification)
 
-    /** Marks a notification as read */
+    /** Marks a notification as read
+     *
+     * @param notificationId ID of the notification to mark as read
+     */
     fun markRead(notificationId: String)
 
     /**
@@ -22,10 +28,19 @@ interface NotificationRepository {
      */
     fun delete(notificationId: String)
 
-    /** Returns a user's notifications, newest first. */
+    /** Returns a user's notifications, newest first.
+     *
+     * @param userId ID of the notification recipient
+     * @return List of notifications for the user, newest first
+     */
     fun forUser(userId: String): List<Notification>
 
-    /** Returns notifications sent be a specific user, newest first */
+    /**
+     * Returns notifications sent by a specific user, newest first.
+     *
+     * @param senderId: ID of the notification sender.
+     * @return notifications sent by the user.
+     */
     fun sentBy(senderId: String): List<Notification>
 
     /**

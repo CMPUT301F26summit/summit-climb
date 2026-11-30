@@ -16,6 +16,8 @@ import com.google.firebase.firestore.FirebaseFirestoreException
  * Known problems:
  * It downloads ALL lotteries, then filters on the phone.
  * It starts watching Firestore when created and never stops.
+ *
+ * @param db: Firestore database used to store lotteries and waitlist entries.
  */
 
 //Firestore version of LotteryRepository.
@@ -52,8 +54,11 @@ class FirestoreLotteryRepository(
             }
         }
     }
-
-    /** creates a new lottery. Firestore makes the ID */
+    /**
+     * Creates a new lottery with a Firestore-generated ID.
+     *
+     * @param lottery: lottery to save.
+     */
     override fun add(lottery: Lottery) {
         val doc = lotteriesRef.document()
         val copy = lottery.copy(id = doc.id)
@@ -62,8 +67,11 @@ class FirestoreLotteryRepository(
         }
         doc.set(copy)
     }
-
-    /** saves only the fields an owner can edit */
+    /**
+     * Saves the lottery fields that an owner can edit.
+     *
+     * @param lottery: lottery containing the updated details.
+     */
     override fun update(lottery: Lottery) {
         val index = _lotteries.indexOfFirst { it.id == lottery.id }
         if (index != -1) {
@@ -84,31 +92,63 @@ class FirestoreLotteryRepository(
             )
         )
     }
-
-    /** one lottery by its ID */
+    /**
+     * Retrieves a lottery by its ID.
+     *
+     * @param lotteryId: ID of the lottery.
+     * @return the lottery or null if it is not found.
+     */
     override fun get(lotteryId: String): Lottery? =
         _lotteries.find { it.id == lotteryId }
 
-    /** lotteries created by this owner */
+    /**
+     * Retrieves lotteries created by an owner.
+     *
+     * @param ownerId: ID of the campsite owner.
+     * @return the owner's lotteries.
+     */
     override fun forOwner(ownerId: String): List<Lottery> =
         _lotteries.filter { it.ownerId == ownerId }
 
-    /** lotteries that include this campsite */
+    /**
+     * Retrieves lotteries that include a campsite.
+     *
+     * @param campsiteId: ID of the campsite.
+     * @return lotteries containing the campsite.
+     */
     override fun forCampsite(campsiteId: String): List<Lottery> =
         _lotteries.filter { campsiteId in it.campsiteIds }
 
-    //changes the lottery's stage
+    /**
+     * Updates a lottery's status in Firestore.
+     *
+     * @param lotteryId: ID of the lottery.
+     * @param status: new lottery status.
+     */
     override fun setStatus(lotteryId: String, status: LotteryStatus) {
         lotteriesRef.document(lotteryId).update("status", status)
     }
 
     // ---------- EVERYTHING under this is UNTESTED ----------
 
-    // Where one lottery's entries live: lotteries/{lotteryId}/entries */
+    /**
+     * Gets the entries subcollection for a lottery.
+     *
+     * @param lotteryId: ID of the lottery.
+     * @return reference to the lottery's entries collection.
+     */
     private fun entriesRef(lotteryId: String) =
         lotteriesRef.document(lotteryId).collection("entries")
 
-    // Joins in a transaction so two people can't take the last spot at the same time */
+    /**
+     * Adds an entrant to a lottery's waitlist.
+     * Uses a transaction to prevent exceeding the waitlist capacity.
+     *
+     * @param lotteryId: ID of the lottery being joined.
+     * @param entrantId: ID of the entrant joining.
+     * @param onSuccess: called when the transaction succeeds.
+     * @param onFailure: called if the entrant cannot join.
+     */
     override fun join(
         lotteryId: String,
         entrantId: String,
@@ -141,7 +181,15 @@ class FirestoreLotteryRepository(
             }
     }
 
-    //leaves in a transaction so entrantCount always matches the real number of entries
+    /**
+     * Removes an entrant from a lottery's waitlist.
+     * Updates the entrant count in the same transaction.
+     *
+     * @param lotteryId: ID of the lottery being left.
+     * @param entrantId: ID of the entrant leaving.
+     * @param onSuccess: called when the transaction succeeds.
+     * @param onFailure: called if the entrant cannot leave.
+     */
     override fun leave(
         lotteryId: String,
         entrantId: String,
@@ -169,7 +217,13 @@ class FirestoreLotteryRepository(
             }
     }
 
-    // live waitlist for one lottery, call the returned function to stop listening
+    /**
+     * Listens for changes to a lottery's waitlist.
+     *
+     * @param lotteryId: ID of the lottery.
+     * @param onUpdate: called with the updated waitlist entries.
+     * @return a function that stops listening.
+     */
     override fun listenToEntries(
         lotteryId: String,
         onUpdate: (List<WaitlistEntry>) -> Unit
@@ -186,7 +240,13 @@ class FirestoreLotteryRepository(
         return { registration.remove() }
     }
 
-    // all of one entrant's entries, across every lottery
+    /**
+     * Retrieves an entrant's waitlist entries across all lotteries.
+     *
+     * @param entrantId: ID of the entrant.
+     * @param onResult: called with the entrant's waitlist entries,
+     * or an empty list if loading fails.
+     */
     override fun entriesFor(entrantId: String, onResult: (List<WaitlistEntry>) -> Unit) {
         db.collectionGroup("entries")
             .whereEqualTo("entrantId", entrantId)
@@ -200,16 +260,33 @@ class FirestoreLotteryRepository(
             }
     }
 
-    // marks one entry WON, LOST, DECLINED or RESERVED
+    /**
+     * Updates the result of an entrant's lottery entry.
+     *
+     * @param lotteryId: ID of the lottery.
+     * @param entrantId: ID of the entrant.
+     * @param result: new waitlist result.
+     */
     override fun setResult(lotteryId: String, entrantId: String, result: WaitlistResult) {
         entriesRef(lotteryId).document(entrantId).update("result", result)
     }
 
-    // makes the error a transaction throws to cancel itself, its message reaches onFailure
+    /**
+     * Creates an exception used to abort a Firestore transaction.
+     *
+     * @param reason: reason the transaction cannot continue.
+     * @return the Firestore exception.
+     */
     private fun stop(reason: String) =
         FirebaseFirestoreException(reason, FirebaseFirestoreException.Code.ABORTED)
 
-    // reads one lottery's waitlist once, used by the draw
+    /**
+     * Loads a lottery's waitlist entries once.
+     *
+     * @param lotteryId: ID of the lottery.
+     * @param onResult: called with the waitlist entries,
+     * or an empty list if loading fails.
+     */
     override fun getEntries(lotteryId: String, onResult: (List<WaitlistEntry>) -> Unit) {
         entriesRef(lotteryId).get()
             .addOnSuccessListener { snapshot ->
@@ -220,8 +297,15 @@ class FirestoreLotteryRepository(
                 onResult(emptyList())
             }
     }
-
-    // claims the draw in a transaction so only one phone ever runs it
+    /**
+     * Claims a lottery draw using a transaction to prevent
+     * multiple devices from drawing the same lottery.
+     *
+     * @param lotteryId: ID of the lottery.
+     * @param now: current time in milliseconds.
+     * @param onResult: called with true if the draw was claimed,
+     * otherwise false.
+     */
     override fun claimDraw(lotteryId: String, now: Long, onResult: (Boolean) -> Unit) {
         val lotteryDoc = lotteriesRef.document(lotteryId)
 

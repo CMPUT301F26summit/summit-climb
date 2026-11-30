@@ -65,6 +65,7 @@ import com.example.summit_climb.ui.lightRed
 import com.example.summit_climb.ui.noLotteryGrey
 import kotlinx.coroutines.delay
 import java.util.Locale
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Purpose: admin's Manage Campsites screen
@@ -73,8 +74,8 @@ import java.util.Locale
  * Filter by status (Pending, Approved, Deactivated, Rejected) and show only flagged campsites.
  * See why a campsite was flagged by [AdminFlagging] (no image, location, price or dates).
  * Tap card to open its actions:
- *  Approve/Reactivate, Deactivate(hide from entrants), Remove(delete for good),
- *  Flag/Remove flag.
+ * Approve/Reactivate, Deactivate(hide from entrants), Remove(delete for good),
+ * Flag/Remove flag.
  * Remove review
  */
 
@@ -83,7 +84,7 @@ import java.util.Locale
  *
  * @property reservationId: reservation the review was written for.
  * @property stars: star rating
- * @property text: written review. Empty if there is none or it was removed.
+ * @property text: Written review, empty if there is none, or it was removed.
  */
 data class AdminReviewItem(
     val reservationId: String,
@@ -107,10 +108,10 @@ fun AdminCampsitesScreen(
 
     // Shows the right message after an action finishes.
     fun report(saved: Boolean, successMessage: String) {
-        if (saved) {
-            message = successMessage
+        message = if (saved) {
+            successMessage
         } else {
-            message = AdminCampsitesText.FAILED
+            AdminCampsitesText.FAILED
         }
     }
 
@@ -153,8 +154,8 @@ fun AdminCampsitesScreen(
 /**
  * The layout of screen.
  *
- * @param campsites: every campsite to choose from. Searching and filtering happens here.
- * @param message: short message at top. Empty shows nothing.
+ * @param campsites: campsites to show.
+ * @param message: short message shown at top after an action.
  * @param onMessageShown: called after  message has shown for 3 seconds, so it can be cleared.
  * @param onBack: called when admin taps "Back".
  * @param onApprove: called with a campsite when admin taps Approve or Reactivate.
@@ -190,7 +191,7 @@ fun AdminCampsitesContent(
     // hide message after 3 seconds
     LaunchedEffect(message) {
         if (message.isNotEmpty()) {
-            delay(3000)
+            delay(3.seconds)
             onMessageShown()
         }
     }
@@ -648,7 +649,7 @@ private fun ReviewsList(
 
 /**
  * The campsite's promo image or a mountain icon if it has none.
- * @param imageUrl: download URL of image. Empty shows icon.
+ * @param imageUrl: download URL of image and empty string for no image.
  */
 @Composable
 private fun CampsiteThumbnail(imageUrl: String) {
@@ -836,8 +837,11 @@ fun flagReasonText(reasons: List<String>): String {
     return "Flagged: " + reasons.joinToString(", ")
 }
 
+
 /**
  * The campsite's average rating for the card.
+ *
+ * @param campsite: campsite whose average rating is displayed.
  * @return "4.5 ★" or "No ratings" if nobody rated it.
  */
 fun formatAdminRating(campsite: Campsite): String {
@@ -894,22 +898,44 @@ object AdminCampsitesText {
     const val REVIEW_REMOVED = "Review removed."
     const val FLAGGED_NOTHING_MISSING = "Flagged: nothing is missing now. Check it and remove the flag."
 
+    /**
+     * Formats the number of campsites.
+     *
+     * @param size: number of campsites.
+     * @return the formatted campsite count.
+     */
     fun count(size: Int): String {
         return if (size == 1) "1 campsite" else "$size campsites"
     }
 
+    /**
+     * Creates the campsite removal confirmation message.
+     *
+     * @param campsiteName: name of the campsite.
+     * @return the confirmation message.
+     */
     fun removeMessage(campsiteName: String): String {
         return "$campsiteName will be deleted for good, with its image. This can't be undone."
     }
 
+    /**
+     * @param campsiteName: name of the approved campsite.
+     * @return the approval message.
+     */
     fun approved(campsiteName: String): String {
         return "$campsiteName approved."
     }
-
+    /**
+     * @param campsiteName: name of the deactivated campsite.
+     * @return the deactivation message.
+     */
     fun deactivated(campsiteName: String): String {
         return "$campsiteName deactivated. Entrants can't see it now."
     }
-
+    /**
+     * @param campsiteName: name of the removed campsite.
+     * @return the removal message.
+     */
     fun removed(campsiteName: String): String {
         return "$campsiteName removed."
     }

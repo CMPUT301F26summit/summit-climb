@@ -83,17 +83,38 @@ data class ReservationUiInfo(
 )
 
 
-// how many nights between check in and check out
+/**
+ * Calculates the number of nights between two dates.
+ *
+ * @param checkIn: selected check-in date.
+ * @param checkOut: selected check-out date.
+ * @return the number of days between the dates.
+ */
 fun nightsBetween(checkIn: LocalDate, checkOut: LocalDate): Long {
     return ChronoUnit.DAYS.between(checkIn, checkOut)
 }
 
-// true if the whole stay is inside the booking period
+/**
+ * Checks whether the selected dates are within the booking period.
+ *
+ * @param checkIn: selected check-in date.
+ * @param checkOut: selected check-out date.
+ * @param bookingStart: earliest allowed check-in date.
+ * @param bookingEnd: latest allowed check-out date.
+ * @return true if the selected dates are within the booking boundaries.
+ */
 fun isInBookingPeriod(checkIn: LocalDate, checkOut: LocalDate, bookingStart: LocalDate, bookingEnd: LocalDate): Boolean {
     return !checkIn.isBefore(bookingStart) && !checkOut.isAfter(bookingEnd)
 }
 
-// true if any night of the stay is already booked (check out day itself is free)
+/**
+ * Checks whether any selected nights are already booked.
+ *
+ * @param checkIn: selected check-in date.
+ * @param checkOut: selected check-out date.
+ * @param bookedDates: dates that are already reserved.
+ * @return true if any night overlaps with a booked date.
+ */
 fun overlapsBooked(checkIn: LocalDate, checkOut: LocalDate, bookedDates: Set<LocalDate>): Boolean {
     var night = checkIn
     while (night.isBefore(checkOut)) {
@@ -103,7 +124,14 @@ fun overlapsBooked(checkIn: LocalDate, checkOut: LocalDate, bookedDates: Set<Loc
     return false
 }
 
-// What's wrong with the picked dates, or null if they're fine.
+/**
+ * Checks the selected reservation dates for problems.
+ *
+ * @param checkIn: selected check-in date, or null.
+ * @param checkOut: selected check-out date, or null.
+ * @param info: reservation and booking availability information.
+ * @return an error message, or null if no problem is found.
+ */
 fun datesProblem(checkIn: LocalDate?, checkOut: LocalDate?, info: ReservationUiInfo): String? {
     if (checkIn == null) return ReservationText.PICK_CHECK_IN
     if (checkOut == null) return ReservationText.PICK_CHECK_OUT
@@ -118,6 +146,9 @@ fun datesProblem(checkIn: LocalDate?, checkOut: LocalDate?, info: ReservationUiI
  * Works out the new check in / check out after the user taps a date.
  * First tap = check-in, second tap (later date) = check-out, any other tap starts over.
  *
+ * @param checkIn: currently selected check-in date.
+ * @param checkOut: currently selected check-out date.
+ * @param tapped: date selected by the user.
  * @return the new (check-in, check-out).
  */
 fun nextSelection(checkIn: LocalDate?, checkOut: LocalDate?, tapped: LocalDate): Pair<LocalDate?, LocalDate?> {
@@ -445,7 +476,13 @@ object ReservationText {
     const val DECLINE_TITLE = "Decline Reservation?"
     const val ARE_YOU_SURE = "Are you sure?"
 
-    // tells the user which dates they're allowed to book
+    /**
+     * Creates a message showing the allowed booking period.
+     *
+     * @param start: booking start date.
+     * @param end: booking end date.
+     * @return the formatted booking period message.
+     */
     fun bookingPeriod(start: String, end: String): String {
         return "You can book between $start and $end."
     }
@@ -464,7 +501,9 @@ object ReservationTags {
     const val TITLE = "reservationTitle"
 }
 
-// sample data so the screen shows in Android Studio's preview
+/**
+ * Displays the reservation screen using sample data.
+ */
 @Preview(showBackground = true)
 @Composable
 fun ReservationPreview() {

@@ -29,7 +29,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * document so that the backend can use it to deliver push
      * notifications to this app installation
      *
-     *
+     * @param token: newly generated or refreshed FCM registration token.
      */
     override fun onNewToken(token: String) {
         super.onNewToken(token)

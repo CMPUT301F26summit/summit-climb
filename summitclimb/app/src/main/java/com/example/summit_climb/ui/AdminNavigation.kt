@@ -45,6 +45,12 @@ import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import com.example.summit_climb.ui.owner.OwnerEditCampsite
 
+/**
+ * Purpose: Manages navigation between admin screens,
+ * including campsite management, profile management and logs.
+ * Connects admin screens to controllers and repositories.
+ */
+
 private const val ADMIN_NOTIFICATION_DETAILS = "adminNotificationDetails"
 private const val ADMIN_CONVERSATION_DETAILS = "adminConversationDetails"
 

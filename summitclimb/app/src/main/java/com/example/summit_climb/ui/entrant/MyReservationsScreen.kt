@@ -73,6 +73,7 @@ private object ReservationListColors {
  * @property nights: how many nights the stay is.
  * @property total: e.g. "$120".
  * @property status: "ACTIVE", "COMPLETED", "CANCELLED" or "REJECTED".
+ * @property campsiteId: ID of the reserved campsite.
  */
 data class MyReservationUiItem(
     val reservationId: String,
@@ -297,7 +298,12 @@ fun MyReservationsContent(
     }
 }
 
-// one reservation card
+/**
+ * Displays a reservation card with its details and status.
+ *
+ * @param reservation: reservation information to display.
+ * @param onCancel: called when the entrant taps Cancel Reservation.
+ */
 @Composable
 fun ReservationCard(
     reservation: MyReservationUiItem,
@@ -373,7 +379,13 @@ fun ReservationCard(
     }
 }
 
-// which tab each status goes under (same as the owner's reservations screen)
+/**
+ * Checks whether a reservation belongs in the selected tab.
+ *
+ * @param status: current reservation status.
+ * @param tab: selected reservation tab.
+ * @return true if the reservation belongs in the tab.
+ */
 fun isInTab(status: String, tab: String): Boolean {
     if (tab == MyReservationsText.ACTIVE_TAB) return status == MyReservationsText.ACTIVE
     if (tab == MyReservationsText.PAST_TAB) return status == MyReservationsText.COMPLETED
@@ -383,7 +395,12 @@ fun isInTab(status: String, tab: String): Boolean {
     return false
 }
 
-// the word on the badge
+/**
+ * Gets the display text for a reservation status.
+ *
+ * @param status: current reservation status.
+ * @return the status badge text.
+ */
 fun badgeText(status: String): String {
     if (status == MyReservationsText.ACTIVE) return "Confirmed"
     if (status == MyReservationsText.COMPLETED) return "Completed"
@@ -417,30 +434,40 @@ object MyReservationsText {
     const val CONFIRM_CANCEL = "Yes, cancel reservation"
     const val KEEP = "Keep reservation"
 
-    // message shown after cancelling
+    /**
+     * Creates the reservation cancellation message.
+     *
+     * @param campsiteName: name of the reserved campsite.
+     * @return the cancellation confirmation message.
+     */
     fun cancelled(campsiteName: String): String {
         return "Your reservation at $campsiteName has been cancelled. " +
                 "A confirmation has been sent to your notifications."
     }
 }
 
-// Test tags on the My Reservations screen, for UI tests.
 object MyReservationsTags {
     const val MESSAGE = "reservationsMessage"
     const val CONFIRM_CANCEL = "confirmCancelButton"
 
-    // e.g. "tab_Past"
+    /**
+     * @param name: name of the reservation tab.
+     * @return the test tag for the tab.
+     */
     fun tab(name: String): String {
         return "tab_$name"
     }
 
-    // e.g. "cancel_123"
+    /**
+     * @param reservationId: ID of the reservation.
+     * @return the test tag for the cancellation button.
+     */
     fun cancel(reservationId: String): String {
         return "cancel_$reservationId"
     }
 }
 
-// Preview with sample data. Cancelling really moves the card to Cancelled and shows the message.
+/** Displays the My Reservations screen using sample data. */
 @Preview(showBackground = true)
 @Composable
 fun MyReservationsPreview() {

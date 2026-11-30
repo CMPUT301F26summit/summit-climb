@@ -383,6 +383,7 @@ private fun ProfileRow(
                             fontSize = 12.sp,
                             color = Color.Red
                         )
+                        Spacer(Modifier.height(5.dp))
                     }
                     Spacer(Modifier.height(10.dp))
                 }

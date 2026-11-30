@@ -82,7 +82,8 @@ class AdminController(
      * An admin can't deactivate their own account, so they can't lock themselves out.
      *
      * @param profile: the profile to change.
-     * @param active: to reactivate is set to true, and false for deactivation.
+     * @param active: to reactivate is set to true, and false for deactivation,
+     * or null to show all accounts.
      * @param onFailure: called with [MESSAGE_CANNOT_DEACTIVATE_SELF] if the admin tries to
      * deactivate themselves, or with the Firestore error if the change could not be saved.
      */

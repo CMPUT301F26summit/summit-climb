@@ -35,6 +35,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Purpose: Displays notification details for admin review.
+ * Provides read-only access to notifications and navigation
+ * to the related user and campsite.
+ */
 private object AdminNotificationDetailsColors {
     val background = Color(0xFFCFE7F5)
     val cardBackground = Color.White
@@ -49,6 +54,12 @@ private object AdminNotificationDetailsColors {
  * View a specific notification's details. Only for Admin view.
  * Cannot be able to delete or modify a notification, an admin can only view.
  *
+ * @param notification: notification being reviewed.
+ * @param recipientName: name of the notification recipient.
+ * @param campsiteName: name of the related campsite.
+ * @param onBack: called when the admin taps Back.
+ * @param onViewUser: called with the recipient's ID to open their profile.
+ * @param onViewCampsite: called with the campsite ID to open its details.
  */
 @Composable
 fun AdminNotificationDetailsScreen(
@@ -239,7 +250,9 @@ private fun NotificationDetailField(
     }
 }
 
-
+/**
+ * Displays a preview of the notification details screen using sample data.
+ */
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun AdminNotificationDetailsScreenPreview() {

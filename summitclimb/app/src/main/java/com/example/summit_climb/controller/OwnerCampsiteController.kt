@@ -15,6 +15,8 @@ import android.util.Log
 /**
  * Handles the registation, validation, and editing of campsites
  * Changes the promo image, lists all the campsites belonging to an owner and provides QR codes
+ *
+ * @param campsiteRepository: provides access to campsite data.
  */
 class OwnerCampsiteController(private val campsiteRepository: CampsiteRepository) {
     private val currentCamp = Firebase.firestore.collection("campsites")

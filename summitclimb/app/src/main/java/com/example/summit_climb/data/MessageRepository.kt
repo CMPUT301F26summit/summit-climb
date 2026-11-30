@@ -9,6 +9,9 @@ import android.util.Log
 /**
  * Stores private messages and retrieves conversation
  * history between two users for a specific campsite.
+ *
+ * @param db: Firestore database used to store messages.
+ * @param notificationRepository: sends notifications for new messages.
  */
 class MessageRepository(
     private val db: FirebaseFirestore =
@@ -17,6 +20,16 @@ class MessageRepository(
 ) {
     private val messagesRef = db.collection("messages")
 
+    /**
+     * Saves a private message and sends a notification to the recipient.
+     *
+     * @param senderId: ID of the user sending the message.
+     * @param recipientId: ID of the user receiving the message.
+     * @param campsiteId: campsite the conversation belongs to.
+     * @param text: message being sent.
+     * @param onSuccess: called when the message is saved.
+     * @param onFailure: called if validation or saving fails.
+     */
     fun sendMessage(
         senderId: String,
         recipientId: String,
@@ -78,6 +91,13 @@ class MessageRepository(
     /**
      * Listens to incoming and outgoing messages.
      * Returns a function that removes both listeners.
+     *
+     * @param currentUserId: ID of the signed-in user.
+     * @param recipientId: ID of the recipient.
+     * @param campsiteId: campsite the conversation belongs to.
+     * @param onMessages: called with updated conversation history.
+     * @param onFailure: called if messages can't be loaded.
+     * @return a function that removes both message listeners.
      */
     fun getConversationMessages(
         currentUserId: String,
@@ -154,7 +174,14 @@ class MessageRepository(
         }
     }
 
-    // Gets all messages sent or received by the current user
+    /**
+     * Retrieves all messages sent or received by the current user.
+     *
+     * @param currentUserId: ID of the signed-in user.
+     * @param onMessages: called with the updated messages, newest first.
+     * @param onFailure: called if messages cannot be loaded.
+     * @return a function that removes both message listeners.
+     */
     fun getUserMessages(
         currentUserId: String,
         onMessages: (List<Notification>) -> Unit,
@@ -232,6 +259,10 @@ class MessageRepository(
 
     /**
      * Retrieves all private messages for admin review.
+     *
+     * @param onMessages: called with all messages, newest first.
+     * @param onFailure: called if messages cannot be loaded.
+     * @return a function that stops listening for messages.
      */
     fun getAllMessages(
         onMessages: (List<Notification>) -> Unit,

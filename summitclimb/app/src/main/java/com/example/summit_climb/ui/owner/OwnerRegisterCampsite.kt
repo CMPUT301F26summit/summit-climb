@@ -70,7 +70,8 @@ import java.time.LocalDate
 import com.example.summit_climb.ui.AvailabilityCalendar
 
 /**
- * Amenity border for an amenity icon.
+ * Purpose: Allows owners to register new campsite listing
+ * with campsite details, amenities, images and available dates.
  *
  * @param amenity displaying the amenity for editing
  * @param selected for amenity selection
