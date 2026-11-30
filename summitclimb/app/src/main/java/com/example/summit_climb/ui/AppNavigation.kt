@@ -33,6 +33,7 @@ import com.example.summit_climb.controller.CampsiteSearchController
 import com.example.summit_climb.controller.EntrantLotteryController
 import com.example.summit_climb.model.Campsite
 import com.example.summit_climb.model.CampsiteFilter
+import com.example.summit_climb.model.Lottery
 import com.example.summit_climb.ui.entrant.CampsiteDetailsScreen
 import com.example.summit_climb.ui.entrant.CampsiteListScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
