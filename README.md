@@ -1,5 +1,5 @@
 # summit-climb 
-Welcome to summit-climb, a lottery system Android campsite app!
+Welcome to Summit-Climb, a modern Android app for lottery-based campsite reservations.
 
 ## Table of Contents 
 * [Overview](#overview)
