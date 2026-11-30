@@ -14,7 +14,7 @@ Summit Climb makes campsite booking modern and a game of chance! Owners can list
 ***
 ### Compatibility
 Summit Climb is best experienced on a recent version of Android, but it can run on APIs as low as 26 (Android 8.0).
-***
+
 We tried to make the tests compatible with many devices, but it is difficult to support all of them. The intended test device is the Pixel 4a on API 37.1**. On this device, all instrumented tests and unit tests pass. Slower devices may struggle with passing certain tests. 
 ***
 ### Features
