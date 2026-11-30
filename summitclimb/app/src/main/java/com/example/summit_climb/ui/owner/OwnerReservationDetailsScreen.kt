@@ -30,11 +30,7 @@ import androidx.compose.ui.unit.sp
  * Subject: Implementation assistance and debugging
  * of the owner reservation details interface.
  * Date: 2026-11-06 to 2026-11-24.
- */
-
-/**
- * Purpose: Displays the details of an individual reservation
- * and allows owners to message entrants or reject active reservations.
+ *
  *
  * @param entrantName: name of the entrant.
  * @param dates: reservation date range.
