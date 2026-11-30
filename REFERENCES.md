@@ -35,12 +35,16 @@ Generative AI tools were used as development resources throughout this project. 
 |------|----------|---------|---------|
 | ChatGPT (https://chatgpt.com/) | OpenAI | Saba Karaman | Implementation assistance, troubleshooting errors, debugging, code review, refining UI functionality, and generating and refining automated unit and instrumented UI tests |
 | Claude (https://claude.ai/) | Anthropic, PBC | | Generating mock UML diagrams from project files |
+| Claude (https://claude.ai/) | Anthropic, PBC | Hussain Ali | Implementation assistance, troubleshooting errors, debugging, code review, refining UI functionality, and generating and refining automated unit and instrumented UI tests |
 
 ### Prompt Log
 
 | # | Prompt | Tool | Source |
 |---|--------|------|--------|
 | 7 | Create mock UML for attached files (check response in doc) | Claude | Anthropic, PBC |
+| 8 | help identify and update the Reservation and My Reservations screen errors | Anthropic, PBC |
+| 9 | Debug build and UI test compile errors | Anthropic, PBC |
+| 10 | Generate unit and UI tests for the lottery screens | Anthropic, PBC |
 
 ### Notes
 
