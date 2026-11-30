@@ -1,0 +1,26 @@
+# Android References
+
+Resources for the Summit Android app: icons, UI testing, and picking or loading images from the gallery.
+
+---
+
+## Icons
+
+| # | Resource | Source |
+|---|----------|--------|
+| 1 | [Icons (API reference)](https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons) | Android Developers |
+| 2 | [Material Symbols and Icons](https://fonts.google.com/icons) | Google Fonts |
+
+## Testing
+
+| # | Resource | Source |
+|---|----------|--------|
+| 3 | [Testing your Compose layout](https://developer.android.com/develop/ui/compose/testing) | Android Developers |
+
+## Picking and loading images
+
+| # | Resource | Source |
+|---|----------|--------|
+| 4 | [Load images (Compose quick guide)](https://developer.android.com/develop/ui/compose/quick-guides/content/load-images) | Android Developers |
+| 5 | [ActivityResultContracts.PickVisualMedia (API reference)](https://developer.android.com/reference/androidx/activity/result/contract/ActivityResultContracts.PickVisualMedia) | Android Developers |
+| 6 | [How to upload image from gallery in Android](https://stackoverflow.com/questions/9107900/how-to-upload-image-from-gallery-in-android) | Stack Overflow |
