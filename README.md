@@ -1,5 +1,5 @@
 # summit-climb 
-Welcome to Summit-Climb, a modern Android app for lottery-based campsite reservations.
+Welcome to Summit, a modern Android app for lottery-based campsite reservations.
 
 ## Table of Contents 
 * [Overview](#overview)
@@ -10,10 +10,10 @@ Welcome to Summit-Climb, a modern Android app for lottery-based campsite reserva
 ***
 
 ### Overview
-Summit Climb makes campsite booking modern and a game of chance! Owners can list their spots, entrants join the lottery, and when registration ends the draw picks the winners. You can search, filter, and find the campsite made for you, all through the touch of a button!
+Summit makes campsite booking modern and a game of chance! Owners can list their spots, entrants join the lottery, and when registration ends the draw picks the winners. You can search, filter, and find the campsite made for you, all through the touch of a button!
 ***
 ### Compatibility
-Summit Climb is best experienced on a recent version of Android, but it can run on APIs as low as 26 (Android 8.0).
+Summit is best experienced on a recent version of Android, but it can run on APIs as low as 26 (Android 8.0).
 
 We tried to make the tests compatible with many devices, but it is difficult to support all of them. The intended test device is the Pixel 4a on API 37.1**. On this device, all instrumented tests and unit tests pass. Slower devices may struggle with passing certain tests. 
 ***
