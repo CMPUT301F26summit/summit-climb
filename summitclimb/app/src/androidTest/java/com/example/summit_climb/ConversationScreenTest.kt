@@ -14,6 +14,14 @@ import org.junit.Test
  *
  * Verifies message history, sending messages, input validation,
  * error handling and back navigation.
+ *
+ * AI Reference: OpenAI, ChatGPT,
+ * Subject: Generating UI tests for two-way messaging,
+ * message display, sending messages, input validation
+ * and navigation.
+ * Date: 2026-11-30.
+ *
+ * AI assistance applies to the entire test class.
  */
 class ConversationScreenTest {
 

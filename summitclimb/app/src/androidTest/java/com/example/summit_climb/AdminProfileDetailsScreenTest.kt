@@ -16,6 +16,14 @@ import org.junit.Test
  *
  * Covers US 03.05.01, account deactivation related to
  * US 03.02.01 and owner removal actions for US 03.07.01.
+ *
+ * AI Reference: OpenAI, ChatGPT,
+ * Subject: Generating UI tests for profile details,
+ * account suspension, owner removal, reservations
+ * and campsite listings.
+ * Date: 2026-11-30.
+ *
+ * AI assistance applies to the entire test class.
  */
 class AdminProfileDetailsScreenTest {
 

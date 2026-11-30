@@ -8,6 +8,13 @@ import org.junit.Test
  *
  * Verifies personal information, default account settings
  * and support for multiple user roles.
+ *
+ * AI Reference: OpenAI, ChatGPT,
+ * Subject: Generating unit tests for user profile
+ * validation, default account properties and user roles.
+ * Date: 2026-11-30.
+ *
+ * AI assistance applies to the entire test class.
  */
 class UserTest {
 

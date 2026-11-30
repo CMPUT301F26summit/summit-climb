@@ -30,3 +30,13 @@ Resources for the Summit Android app: icons, UI testing, and picking or loading 
 | # | Prompt | Source |
 |---|----------|--------|
 | 7 | Create mock uml for attached files (check response in doc) | Anthropic, PBC |
+
+## Generative AI Disclosure
+
+OpenAI ChatGPT (https://chatgpt.com/) was used by Saba Karaman as a development resource throughout the project.
+
+AI was primarily used for implementation assistance when encountering difficulties, troubleshooting errors, debugging, reviewing code, and refining UI functionality.
+
+AI was used more extensively for generating and refining automated unit and instrumented UI tests.
+
+AI-generated code and suggestions were reviewed, adapted where necessary, and tested before being incorporated into the project. Relevant AI-assisted code is acknowledged through source-code citations.

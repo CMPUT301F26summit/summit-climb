@@ -23,6 +23,14 @@ import androidx.compose.ui.unit.sp
 /**
  * Purpose: Displays the details of an individual reservation
  * and allows owners to message entrants or reject active reservations.
+ * Loads reservations through OwnerReservationController
+ * and allows owners to view or reject reservations.
+ *
+ * AI Reference: OpenAI, ChatGPT.
+ * Subject: Implementation assistance and debugging
+ * of the owner reservation details interface.
+ * Date: 2026-11-06 to 2026-11-24.
+ *
  *
  * @param entrantName: name of the entrant.
  * @param dates: reservation date range.

@@ -19,7 +19,16 @@ import org.junit.Test
  *
  * Covers US 03.01.01, US 03.04.01, US 03.09.01,
  * US 03.10.01 and listing approval for the WOW feature.
+ *
+ * AI Reference: OpenAI, ChatGPT,
+ * Subject: Generating UI tests for admin campsite management,
+ * searching, filtering, listing approval, campsite removal,
+ * and rating and review removal.
+ * Date: 2026-11-30.
+ *
+ * AI assistance applies to the entire test class.
  */
+
 class AdminCampsitesScreenTest {
 
     @get:Rule
