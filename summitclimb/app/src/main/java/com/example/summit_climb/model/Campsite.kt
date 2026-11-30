@@ -114,6 +114,14 @@ data class Campsite(
         return location.contains(trimSearch, ignoreCase = true)
     }
 
+    /**
+     * Checks whether the campsite's tags contain the given text.
+     * Not case sensitive, so `"lake"` matches `"lake", "lakefront"`.
+     *
+     * @param searchTag: tag text to look for. Empty matches every campsite.
+     * @return `true` if one of [tags] contains [searchTag] or [searchTag] is empty.
+     */
+
     fun tagMatch(searchTag: String): Boolean {
         val trimTag = searchTag.trim()
         if (trimTag.isEmpty()) {
