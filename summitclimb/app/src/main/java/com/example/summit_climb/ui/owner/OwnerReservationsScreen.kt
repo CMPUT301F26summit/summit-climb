@@ -32,6 +32,12 @@ import androidx.compose.ui.window.Dialog
  *
  * Loads reservations through OwnerReservationController
  * and allows owners to view or reject reservations.
+ *
+ * AI Reference: OpenAI, ChatGPT.
+ * Subject: Assistance with implementing and debugging
+ * the owner reservation interface, reservation status
+ * filtering and UI layout.
+ * Date: 2026-11-01 to 2026-11-24.
  */
 
 /**

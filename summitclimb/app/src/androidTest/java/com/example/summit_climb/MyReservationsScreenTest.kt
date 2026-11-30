@@ -17,6 +17,14 @@ import org.junit.Test
  * and reservation cancellation.
  *
  * Covers US 01.06.01, US 01.06.02 and US 01.07.01.
+ *
+ * AI Reference: OpenAI, ChatGPT,
+ * Subject: Generating UI tests for active, past and
+ * cancelled entrant reservations and reservation
+ * cancellation confirmation.
+ * Date: 2026-11-30.
+ *
+ * AI assistance applies to the entire test class.
  */
 class MyReservationsScreenTest {
 

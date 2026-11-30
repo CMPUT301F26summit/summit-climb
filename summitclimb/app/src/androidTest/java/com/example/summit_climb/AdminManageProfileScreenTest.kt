@@ -14,6 +14,13 @@ import org.junit.Test
  *
  * Covers US 03.05.01 and account deactivation
  * related to US 03.02.01.
+ *
+ * AI Reference: OpenAI, ChatGPT,
+ * Subject: Generating UI tests for browsing, searching,
+ * filtering, flagging and managing user profiles.
+ * Date: 2026-11-30.
+ *
+ * AI assistance applies to the entire test class.
  */
 class AdminManageProfilesScreenTest {
 
