@@ -37,7 +37,8 @@ data class CampsiteFilter(
     val location: String = "",
     val startDate: String = "",
     val endDate: String = "",
-    val guests: Int = 0
+    val guests: Int = 0,
+    val tag: String = ""
 )
 
 /**
@@ -113,6 +114,14 @@ data class Campsite(
         return location.contains(trimSearch, ignoreCase = true)
     }
 
+    fun tagMatch(searchTag: String): Boolean {
+        val trimTag = searchTag.trim()
+        if (trimTag.isEmpty()) {
+            return true
+        }
+        return tags.any { it.contains(trimTag, ignoreCase = true) }
+    }
+
     /**
      * Checks whether this campsite matches a filter of location, date range and number of guests.
      * Every part of the filter must match. Empty parts of the filter always match.
@@ -124,7 +133,8 @@ data class Campsite(
         val locationMatched = locationMatch(filter.location)
         val available = availableBetween(filter.startDate, filter.endDate)
         val guestsFit = fitsGuest(filter.guests)
-        return locationMatched && available && guestsFit
+        val tagMatched = tagMatch(filter.tag)
+        return locationMatched && available && guestsFit && tagMatched
     }
 
     /**

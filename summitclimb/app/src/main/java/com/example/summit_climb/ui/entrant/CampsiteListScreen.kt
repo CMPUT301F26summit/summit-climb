@@ -649,6 +649,26 @@ fun FilterFields(
                 unfocusedTextColor = charcoal
             )
         )
+        OutlinedTextField(
+            value = filter.tag,
+            onValueChange = { onFilterChange(filter.copy(tag = it)) },
+            label = { Text(
+                text = "Filter by Tag (e.g. cold, lake)"
+            )},
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("tagInput"),
+            shape = RoundedCornerShape(24.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = Color.White,
+                focusedBorderColor = Color.White,
+                unfocusedBorderColor = Color.White,
+                focusedTextColor = charcoal,
+                unfocusedTextColor = charcoal
+            )
+        )
         // red message when a date is wrong
         if (dateError != null) {
             Text(
