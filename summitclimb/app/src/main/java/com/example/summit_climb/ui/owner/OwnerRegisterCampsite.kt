@@ -693,7 +693,7 @@ fun OwnerRegisterCampsite(
                         location = location.trim(),
                         latitude = latitude.toDoubleOrNull() ?: 51.1784,
                         longitude = longitude.toDoubleOrNull() ?: -115.5708,
-                        price = price.toDouble(),
+                        price = price.toDoubleOrNull() ?: campsite.price,
                         maxOccupancy = occupancy,
                         description = description,
                         amenities = amenities.toList(),

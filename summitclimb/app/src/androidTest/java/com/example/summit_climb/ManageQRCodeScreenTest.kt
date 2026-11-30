@@ -25,7 +25,6 @@ class ManageQRCodeScreenTest {
     private val valleyCampID = "DwH0Fa1Av4MoDtTFhmg0xymaZZ83"
 
     private fun showQRScreen(
-        name: String = "Lakeside Campsite",
         id: String = lakeCampID
     ) {
         composeTestRule.setContent {
@@ -52,16 +51,18 @@ class ManageQRCodeScreenTest {
         showQRScreen()
 
         composeTestRule
-            .onNodeWithText("Guests can scan this to open your campsite")
+            .onNodeWithText(
+                "Your guests can scan this QR Code to see campsite details."
+            )
             .assertIsDisplayed()
     }
 
-    // Display corresponding campsite name
     @Test
-    fun showCampsiteName() {
-        showQRScreen(name = "Lakeside Campsite")
+    fun showsSaveButton() {
+        showQRScreen()
 
-        composeTestRule.onNodeWithText("Lakeside Campsite").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Save")
+            .assertIsDisplayed()
     }
 
     // Display campsite ID
@@ -72,24 +73,27 @@ class ManageQRCodeScreenTest {
         composeTestRule.onNodeWithText("Campsite ID: $lakeCampID").assertIsDisplayed()
     }
 
-    // Each campsite only shows their own details
     @Test
     fun showsDifferentCampsiteDetails() {
-        showQRScreen(name = "Valley Camp", id = valleyCampID)
+        showQRScreen(id = valleyCampID)
 
-        composeTestRule.onNodeWithText("Valley Camp").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Campsite ID: $valleyCampID").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Lakeside Campsite").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Campsite ID: $lakeCampID").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Campsite ID: $valleyCampID")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Campsite ID: $lakeCampID")
+            .assertDoesNotExist()
+
+        composeTestRule.onNodeWithContentDescription("QR code")
+            .assertIsDisplayed()
     }
 
-    // Displays the generated QR code with the campsite name
+    // Display QR code
     @Test
     fun showQRCodeImage() {
-        showQRScreen(name = "Lakeside Campsite")
+        showQRScreen()
 
         composeTestRule
-            .onNodeWithContentDescription("QR code for Lakeside Campsite")
+            .onNodeWithContentDescription("QR code")
             .assertIsDisplayed()
     }
 

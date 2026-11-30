@@ -36,7 +36,7 @@ class OwnerEditCampIntentTest {
         name = "Lakeview",
         location = "Banff, AB",
         maxOccupancy = 6,
-        price = 60.0,
+        price = 60.00,
         description = "A quiet site.",
         amenities = listOf("Parking", "Fire"),
         tags = listOf("climbing", "river"),
@@ -81,7 +81,7 @@ class OwnerEditCampIntentTest {
         launch()
         composeRule.onNodeWithTag("campsiteName").assertTextContains("Lakeview")
         composeRule.onNodeWithTag("campLocation").assertTextContains("Banff, AB")
-        composeRule.onNodeWithTag("pricePerNight").assertTextContains("60")
+        composeRule.onNodeWithTag("pricePerNight").assertTextContains("60.00")
     }
 
     @Test
@@ -119,7 +119,7 @@ class OwnerEditCampIntentTest {
         clickTag("deleteCampsite")
         composeRule.onNodeWithText("Delete this campsite?").assertExists()
 
-        clickTag("undoDeleteButton")
+        composeRule.onNodeWithTag("undoDeleteButton").performClick()
         composeRule.onNodeWithText("Delete this campsite?").assertDoesNotExist()
         assertNull(deleted)
         assertEquals("edit", currentRoute())
@@ -129,7 +129,7 @@ class OwnerEditCampIntentTest {
     fun delete_returnsToList() {
         launch()
         clickTag("deleteCampsite")
-        clickTag("doDeleteButton")
+        composeRule.onNodeWithTag("doDeleteButton").performClick()
         composeRule.waitForIdle()
 
         assertEquals(sample, deleted)

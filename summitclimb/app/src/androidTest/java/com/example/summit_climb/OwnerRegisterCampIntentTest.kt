@@ -65,10 +65,21 @@ class OwnerRegisterCampIntentTest {
         composeRule.onNodeWithTag(tag).performScrollTo().performClick()
     }
 
+    private fun selectAvailableDate() {
+        composeRule.onNodeWithText("15")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.onNodeWithText("Available dates · 1 selected")
+            .assertExists()
+    }
+
     private fun fillRequiredFields() {
         typeInto("campsiteName", "Test Camp")
         typeInto("campLocation", "Banff, AB")
         typeInto("pricePerNight", "45")
+        typeInto("descriptionInput", "A quiet campsite.")
+        selectAvailableDate()
     }
 
 
@@ -83,13 +94,25 @@ class OwnerRegisterCampIntentTest {
     }
 
     @Test
-    fun registerButton_needsBothNameAndLocation() {
+    fun registerButton_needsRequiredFields() {
         launch()
+
         typeInto("campsiteName", "Test Camp")
-        composeRule.onNodeWithTag("registerButton").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("registerButton")
+            .performScrollTo().assertIsNotEnabled()
 
         typeInto("campLocation", "Banff, AB")
-        composeRule.onNodeWithTag("registerButton").performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithTag("registerButton")
+            .performScrollTo().assertIsNotEnabled()
+
+        typeInto("descriptionInput", "A quiet campsite.")
+        composeRule.onNodeWithTag("registerButton")
+            .performScrollTo().assertIsNotEnabled()
+
+        selectAvailableDate()
+
+        composeRule.onNodeWithTag("registerButton")
+            .performScrollTo().assertIsEnabled()
     }
 
     @Test
@@ -140,7 +163,9 @@ class OwnerRegisterCampIntentTest {
     fun backAndCancel_leaveWithoutRegistering() {
         launch()
         fillRequiredFields()
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("Back")
+            .performScrollTo()
+            .performClick()
         composeRule.waitForIdle()
 
         assertNull(registered)

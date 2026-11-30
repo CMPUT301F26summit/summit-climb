@@ -1,25 +1,16 @@
-package com.example.summit_climb
+package com.example.summit_climb.controller
 
-import com.example.summit_climb.controller.CampsiteSearchController
-import com.example.summit_climb.controller.Rating
 import com.example.summit_climb.data.CampsiteRepository
 import com.example.summit_climb.model.Campsite
 import com.example.summit_climb.model.CampsiteFilter
 import com.example.summit_climb.model.ListingStatus
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.doAnswer
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.verify
-import org.mockito.Mockito.verifyNoInteractions
-import org.mockito.Mockito.`when`
+import org.mockito.Mockito
 
 /**
- * Purpose: unit tests for [com.example.summit_climb.controller.CampsiteSearchController]
+ * Purpose: unit tests for [CampsiteSearchController]
  * [com.example.summit_climb.data.CampsiteRepository] connects to Firestore when it is created, so these tests use a
  * Mockito mock of it instead. The mock is never constructed for real, so no Firebase code runs.
  */
@@ -75,8 +66,8 @@ class CampsiteSearchControllerTest {
 
     @Before
     fun setUp() {
-        repository = mock(CampsiteRepository::class.java)
-        `when`(repository.approvedCampsites()).thenReturn(approvedCampsites)
+        repository = Mockito.mock(CampsiteRepository::class.java)
+        Mockito.`when`(repository.approvedCampsites()).thenReturn(approvedCampsites)
         controller = CampsiteSearchController(repository)
     }
 
@@ -86,56 +77,56 @@ class CampsiteSearchControllerTest {
     fun search_withEmptyKeywordAndFilter_returnsEveryApprovedCampsite() {
         val results = controller.search("", CampsiteFilter())
 
-        assertEquals(approvedCampsites, results)
+        Assert.assertEquals(approvedCampsites, results)
     }
 
     @Test
     fun search_onlyLooksAtApprovedCampsites() {
         controller.search("", CampsiteFilter())
 
-        verify(repository).approvedCampsites()
+        Mockito.verify(repository).approvedCampsites()
     }
 
     @Test
     fun search_byKeyword_matchesName() {
         val results = controller.search("lakeside", CampsiteFilter())
 
-        assertEquals(listOf(lakesideCamp), results)
+        Assert.assertEquals(listOf(lakesideCamp), results)
     }
 
     @Test
     fun search_byKeyword_ignoresCase() {
         val results = controller.search("CEDAR", CampsiteFilter())
 
-        assertEquals(listOf(cedarValley), results)
+        Assert.assertEquals(listOf(cedarValley), results)
     }
 
     @Test
     fun search_byKeyword_matchesTag() {
         val results = controller.search("tennis", CampsiteFilter())
 
-        assertEquals(listOf(summitCamp), results)
+        Assert.assertEquals(listOf(summitCamp), results)
     }
 
     @Test
     fun search_byKeyword_matchesDescription() {
         val results = controller.search("canoe launch", CampsiteFilter())
 
-        assertEquals(listOf(lakesideCamp), results)
+        Assert.assertEquals(listOf(lakesideCamp), results)
     }
 
     @Test
     fun search_byKeyword_ignoresSurroundingSpaces() {
         val results = controller.search("  river  ", CampsiteFilter())
 
-        assertEquals(listOf(cedarValley), results)
+        Assert.assertEquals(listOf(cedarValley), results)
     }
 
     @Test
     fun search_withNoMatch_returnsEmptyList() {
         val results = controller.search("desert", CampsiteFilter())
 
-        assertTrue(results.isEmpty())
+        Assert.assertTrue(results.isEmpty())
     }
 
     // filter
@@ -144,21 +135,21 @@ class CampsiteSearchControllerTest {
     fun search_filterByLocation_ignoresCase() {
         val results = controller.search("", CampsiteFilter(location = "jasper"))
 
-        assertEquals(listOf(lakesideCamp), results)
+        Assert.assertEquals(listOf(lakesideCamp), results)
     }
 
     @Test
     fun search_filterByGuests_removesCampsitesThatAreTooSmall() {
         val results = controller.search("", CampsiteFilter(guests = 7))
 
-        assertEquals(listOf(lakesideCamp, summitCamp), results)
+        Assert.assertEquals(listOf(lakesideCamp, summitCamp), results)
     }
 
     @Test
     fun search_filterByGuests_exactlyMaxOccupancyFits() {
         val results = controller.search("", CampsiteFilter(location = "Banff", guests = 6))
 
-        assertEquals(listOf(cedarValley), results)
+        Assert.assertEquals(listOf(cedarValley), results)
     }
 
     @Test
@@ -168,14 +159,14 @@ class CampsiteSearchControllerTest {
 
         val results = controller.search("", filter)
 
-        assertEquals(listOf(cedarValley), results)
+        Assert.assertEquals(listOf(cedarValley), results)
     }
 
     @Test
     fun search_filterByStartDateOnly_checksThatOneDate() {
         val results = controller.search("", CampsiteFilter(startDate = "2026-12-01"))
 
-        assertEquals(approvedCampsites, results)
+        Assert.assertEquals(approvedCampsites, results)
     }
 
     @Test
@@ -184,14 +175,14 @@ class CampsiteSearchControllerTest {
 
         val results = controller.search("", filter)
 
-        assertTrue(results.isEmpty())
+        Assert.assertTrue(results.isEmpty())
     }
 
     @Test
     fun search_filterWithBadDateFormat_returnsEmptyList() {
         val results = controller.search("", CampsiteFilter(startDate = "Dec 1 2026"))
 
-        assertTrue(results.isEmpty())
+        Assert.assertTrue(results.isEmpty())
     }
 
     @Test
@@ -199,10 +190,10 @@ class CampsiteSearchControllerTest {
         // "site" is in every description, but only Summit Camp is in Hinton
         val results = controller.search("site", CampsiteFilter(location = "Hinton"))
 
-        assertEquals(listOf(summitCamp), results)
+        Assert.assertEquals(listOf(summitCamp), results)
     }
 
-    //  filterCamps 
+    //  filterCamps
 
     @Test
     fun filterCamps_keepsOriginalOrder() {
@@ -210,24 +201,24 @@ class CampsiteSearchControllerTest {
 
         val results = controller.filterCamps(reversed, "", CampsiteFilter(guests = 7))
 
-        assertEquals(listOf(summitCamp, lakesideCamp), results)
+        Assert.assertEquals(listOf(summitCamp, lakesideCamp), results)
     }
 
-    //  campsiteDetails 
+    //  campsiteDetails
 
     @Test
     fun campsiteDetails_returnsCampsiteWithThatId() {
-        `when`(repository.getCampsite("lakeside-camp")).thenReturn(lakesideCamp)
+        Mockito.`when`(repository.getCampsite("lakeside-camp")).thenReturn(lakesideCamp)
 
         val campsite = controller.campsiteDetails("lakeside-camp")
 
-        assertEquals(lakesideCamp, campsite)
+        Assert.assertEquals(lakesideCamp, campsite)
     }
 
     @Test
     fun campsiteDetails_unknownId_returnsNull() {
         val campsite = controller.campsiteDetails("no-such-campsite")
 
-        assertNull(campsite)
+        Assert.assertNull(campsite)
     }
 }

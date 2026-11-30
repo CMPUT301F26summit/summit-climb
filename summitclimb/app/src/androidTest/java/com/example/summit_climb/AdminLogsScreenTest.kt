@@ -15,6 +15,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * Purpose: Tests the admin review screen for images,
+ * notifications and message logs.
+ *
+ * Verifies tab navigation, search filtering, notification
+ * selection and back button functionality.
+ */
+
 class AdminLogsScreenTest {
 
     @get:Rule
@@ -118,9 +126,8 @@ class AdminLogsScreenTest {
         composeTestRule.onNodeWithText("Messages")
             .performClick()
 
-        composeTestRule.onNodeWithText(
-            "Message logs will appear here."
-        ).assertIsDisplayed()
+        composeTestRule.onNodeWithText("No conversations found.")
+            .assertIsDisplayed()
     }
 
     @Test

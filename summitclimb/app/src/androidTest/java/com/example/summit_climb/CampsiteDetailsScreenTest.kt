@@ -45,7 +45,7 @@ class CampsiteDetailsScreenTest {
             .onNodeWithText("Banff, AB")
             .assertExists()
         composeTestRule
-            .onNodeWithText("$60")
+            .onNodeWithText("$60.00")
             .assertExists()
 
         // verify description and rules

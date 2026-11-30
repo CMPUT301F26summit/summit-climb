@@ -768,7 +768,7 @@ fun OwnerEditCampsite(
                         location = location.trim(),
                         latitude = latitude.toDoubleOrNull() ?: campsite.latitude,
                         longitude = longitude.toDoubleOrNull() ?: campsite.longitude,
-                        price = price.toDouble(),
+                        price = price.toDoubleOrNull() ?: campsite.price,
                         maxOccupancy = occupancy,
                         description = description,
                         amenities = amenities.toList(),

@@ -1,15 +1,12 @@
-package com.example.summit_climb
+package com.example.summit_climb.controller
 
-import org.junit.Test
-import org.junit.Assert.assertTrue
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertEquals
-import com.example.summit_climb.controller.ReservationController
-import com.example.summit_climb.model.Reservation
+import com.example.summit_climb.data.NotificationRepository
+import com.example.summit_climb.data.ReservationRepository
 import com.example.summit_climb.model.Notification
 import com.example.summit_climb.model.NotificationType
-import com.example.summit_climb.data.ReservationRepository
-import com.example.summit_climb.data.NotificationRepository
+import com.example.summit_climb.model.Reservation
+import org.junit.Assert
+import org.junit.Test
 
 class ReservationControllerTest {
 
@@ -160,7 +157,7 @@ class ReservationControllerTest {
 
     @Test
     fun overlappingDatesReturnTrue() {
-        assertTrue(
+        Assert.assertTrue(
             ReservationController.datesOverlap(
                 "2023-06-01",
                 "2023-06-05",
@@ -172,7 +169,7 @@ class ReservationControllerTest {
 
     @Test
     fun nonOverlappingDatesReturnFalse() {
-        assertFalse(
+        Assert.assertFalse(
             ReservationController.datesOverlap(
                 "2023-06-01",
                 "2023-06-05",
@@ -184,7 +181,7 @@ class ReservationControllerTest {
 
     @Test
     fun checkoutAndCheckinOnSameDayDoNotOverlap() {
-        assertFalse(
+        Assert.assertFalse(
             ReservationController.datesOverlap(
                 "2026-11-10",
                 "2026-11-12",
@@ -218,24 +215,24 @@ class ReservationControllerTest {
             onFailure = { throw AssertionError(it) }
         )
 
-        assertEquals("campsite123", fakeRepository.receivedCampsiteId)
-        assertEquals("entrant456", fakeRepository.receivedEntrantId)
-        assertEquals("John Doe", fakeRepository.receivedEntrantName)
-        assertEquals("2023-06-01", fakeRepository.receivedStartDate)
-        assertEquals("2023-06-05", fakeRepository.receivedEndDate)
-        assertEquals(4, fakeRepository.receivedGuests)
-        assertEquals(160.0, fakeRepository.receivedTotalPrice!!, 0.001)
-        assertEquals(true, fakeRepository.receivedRulesAccepted)
+        Assert.assertEquals("campsite123", fakeRepository.receivedCampsiteId)
+        Assert.assertEquals("entrant456", fakeRepository.receivedEntrantId)
+        Assert.assertEquals("John Doe", fakeRepository.receivedEntrantName)
+        Assert.assertEquals("2023-06-01", fakeRepository.receivedStartDate)
+        Assert.assertEquals("2023-06-05", fakeRepository.receivedEndDate)
+        Assert.assertEquals(4, fakeRepository.receivedGuests)
+        Assert.assertEquals(160.0, fakeRepository.receivedTotalPrice!!, 0.001)
+        Assert.assertEquals(true, fakeRepository.receivedRulesAccepted)
 
         // Verify the booking confirmation notification.
-        assertEquals(1, fakeNotifications.sentNotifications.size)
+        Assert.assertEquals(1, fakeNotifications.sentNotifications.size)
 
         val notification = fakeNotifications.sentNotifications.single()
 
-        assertEquals("entrant456", notification.recipientId)
-        assertEquals("campsite123", notification.campsiteId)
-        assertEquals(NotificationType.RESERVATION_UPDATE, notification.type)
-        assertEquals("Reservation confirmed", notification.title)
+        Assert.assertEquals("entrant456", notification.recipientId)
+        Assert.assertEquals("campsite123", notification.campsiteId)
+        Assert.assertEquals(NotificationType.RESERVATION_UPDATE, notification.type)
+        Assert.assertEquals("Reservation confirmed", notification.title)
     }
 
     @Test
@@ -257,18 +254,18 @@ class ReservationControllerTest {
             onFailure = { throw AssertionError(it) }
         )
 
-        assertEquals("reservation789", fakeRepository.receivedReservationId)
+        Assert.assertEquals("reservation789", fakeRepository.receivedReservationId)
 
         // Verify the cancellation confirmation notification.
-        assertEquals(1, fakeNotifications.sentNotifications.size)
+        Assert.assertEquals(1, fakeNotifications.sentNotifications.size)
 
         val notification = fakeNotifications.sentNotifications.single()
 
-        assertEquals("entrant456", notification.recipientId)
-        assertEquals("campsite123", notification.campsiteId)
-        assertEquals("reservation789", notification.relatedId)
-        assertEquals(NotificationType.RESERVATION_UPDATE, notification.type)
-        assertEquals("Reservation cancelled", notification.title)
+        Assert.assertEquals("entrant456", notification.recipientId)
+        Assert.assertEquals("campsite123", notification.campsiteId)
+        Assert.assertEquals("reservation789", notification.relatedId)
+        Assert.assertEquals(NotificationType.RESERVATION_UPDATE, notification.type)
+        Assert.assertEquals("Reservation cancelled", notification.title)
     }
 
     @Test
@@ -300,9 +297,9 @@ class ReservationControllerTest {
             onFailure = { failureCalled = true }
         )
 
-        assertTrue(failureCalled)
-        assertFalse(successCalled)
-        assertTrue(fakeNotifications.sentNotifications.isEmpty())
+        Assert.assertTrue(failureCalled)
+        Assert.assertFalse(successCalled)
+        Assert.assertTrue(fakeNotifications.sentNotifications.isEmpty())
     }
 
     @Test
@@ -329,8 +326,8 @@ class ReservationControllerTest {
             onFailure = { failureCalled = true }
         )
 
-        assertTrue(failureCalled)
-        assertFalse(successCalled)
-        assertTrue(fakeNotifications.sentNotifications.isEmpty())
+        Assert.assertTrue(failureCalled)
+        Assert.assertFalse(successCalled)
+        Assert.assertTrue(fakeNotifications.sentNotifications.isEmpty())
     }
 }

@@ -85,13 +85,26 @@ fun OwnerReservationsFromFirestore(
         controller.getReservationsByCampsite(
             campsiteId = campsiteId,
             onSuccess = { result ->
+
+                val today = java.text.SimpleDateFormat(
+                    "yyyy-MM-dd",
+                    java.util.Locale.US
+                ).format(java.util.Date())
+
                 reservations = result.map { reservation ->
                     ReservationUiItem(
                         id = reservation.id,
                         entrantName = reservation.entrantName,
                         dates = "${reservation.startDate} - ${reservation.endDate}",
                         guests = reservation.guests,
-                        status = reservation.status,
+                        status = if (
+                            reservation.status == "ACTIVE" &&
+                            reservation.endDate < today
+                        ) {
+                            "COMPLETED"
+                        } else {
+                            reservation.status
+                        },
                         entrantId = reservation.entrantId,
                         campsiteId = reservation.campsiteId,
                         campsiteName = campsiteName
@@ -99,11 +112,6 @@ fun OwnerReservationsFromFirestore(
                 }
 
                 loading = false
-
-                val today = java.text.SimpleDateFormat(
-                    "yyyy-MM-dd",
-                    java.util.Locale.US
-                ).format(java.util.Date())
             },
             onFailure = { exception ->
                 error = exception.message ?: "Could not load reservations."

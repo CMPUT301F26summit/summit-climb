@@ -1,15 +1,12 @@
-package com.example.summit_climb
+package com.example.summit_climb.controller
 
-import com.example.summit_climb.controller.OwnerReservationController
-import com.example.summit_climb.model.Reservation
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.junit.Assert.assertTrue
-import com.example.summit_climb.model.Notification
-import java.lang.Exception
-import com.example.summit_climb.data.ReservationRepository
 import com.example.summit_climb.data.NotificationRepository
-
+import com.example.summit_climb.data.ReservationRepository
+import com.example.summit_climb.model.Notification
+import com.example.summit_climb.model.Reservation
+import org.junit.Assert
+import org.junit.Test
+import java.lang.Exception
 
 class OwnerReservationControllerTest {
     private class FakeNotificationRepository: NotificationRepository {
@@ -136,7 +133,7 @@ class OwnerReservationControllerTest {
             onFailure = {}
         )
 
-        assertEquals("campsite123", receivedId)
+        Assert.assertEquals("campsite123", receivedId)
     }
 
     @Test
@@ -216,7 +213,7 @@ class OwnerReservationControllerTest {
             onFailure = { failureCalled = true }
         )
 
-        assertTrue(failureCalled)
+        Assert.assertTrue(failureCalled)
     }
 
     @Test
@@ -301,13 +298,13 @@ class OwnerReservationControllerTest {
             onFailure = {}
         )
 
-        assertEquals(1, fakeNotificationRepository.sentNotifications.size)
+        Assert.assertEquals(1, fakeNotificationRepository.sentNotifications.size)
 
         val notification = fakeNotificationRepository.sentNotifications.first()
 
-        assertEquals("entrant456", notification.recipientId)
-        assertEquals("campsite789", notification.campsiteId)
-        assertEquals("reservation123", notification.relatedId)
+        Assert.assertEquals("entrant456", notification.recipientId)
+        Assert.assertEquals("campsite789", notification.campsiteId)
+        Assert.assertEquals("reservation123", notification.relatedId)
     }
 
     @Test
@@ -395,7 +392,7 @@ class OwnerReservationControllerTest {
             onFailure = { failureCalled = true }
         )
 
-        assertTrue(failureCalled)
-        assertTrue(fakeNotificationRepository.sentNotifications.isEmpty())
+        Assert.assertTrue(failureCalled)
+        Assert.assertTrue(fakeNotificationRepository.sentNotifications.isEmpty())
     }
 }
