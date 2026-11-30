@@ -38,6 +38,8 @@ import com.example.summit_climb.ui.entrant.CampsiteListScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.summit_climb.ui.entrant.ReservationContent
 import com.example.summit_climb.ui.entrant.ReservationUiInfo
+import com.example.summit_climb.ui.entrant.millisToLocalDate
+import com.example.summit_climb.ui.entrant.nightsFromRanges
 import com.example.summit_climb.ui.owner.SentNotificationsScreen
 import com.example.summit_climb.controller.ReservationController
 import com.example.summit_climb.ui.owner.CreateLotteryContent
@@ -58,6 +60,8 @@ import com.example.summit_climb.controller.OwnerLotteryController
 import com.example.summit_climb.controller.OwnerNotificationController
 import com.example.summit_climb.ui.entrant.MyLotteriesScreen
 import com.example.summit_climb.ui.entrant.MyReservationsText
+import com.example.summit_climb.model.WaitlistResult
+import com.example.summit_climb.model.WaitlistEntry
 import com.example.summit_climb.ui.entrant.NotificationsScreen
 import com.example.summit_climb.ui.owner.WaitlistScreen
 import com.example.summit_climb.ui.owner.OwnerReservationsFromFirestore
@@ -422,7 +426,7 @@ fun AppNavigation(
                 // approved campsites from the live list
                 val approvedCampsites = searchController
                     .search("", CampsiteFilter())
-                    .filter { it.ownerId == currentUserId || it.id.startsWith("sample-") }
+                    .filter { it.ownerId == currentUserId }
 
                 // join the two lists, keeping ONE copy of each campsite.
                 val allMyCampsites = (myCampsites + approvedCampsites).distinctBy { it.id }
@@ -888,26 +892,57 @@ fun AppNavigation(
                 }
             }
 
-            // test
-            composable(Routes.RESERVATION) {
+            composable(
+                route = Routes.RESERVATION,
+                arguments = listOf(
+                    navArgument("lotteryId") { type = NavType.StringType }
+                )
+            ) { entry ->
+                val lotteryId = entry.arguments?.getString("lotteryId").orEmpty()
 
-                val campsiteId = "sample-lakeside-camp"
+                // the lottery the entrant won, and its campsite
+                val lottery = lotteryController.getLottery(lotteryId)
+                val campsiteId = lottery?.campsiteIds?.firstOrNull() ?: ""
+                val campsite = searchController.campsiteDetails(campsiteId)
+
+                // the entrant's entry (has it been reserved already?) and the booked nights
+                var myEntry by remember(lotteryId) { mutableStateOf<WaitlistEntry?>(null) }
+                var bookedNights by remember(campsiteId) { mutableStateOf<Set<LocalDate>>(emptySet()) }
                 var message by remember { mutableStateOf("") }
                 var isSaving by remember { mutableStateOf(false) }
 
+                LaunchedEffect(lotteryId) {
+                    lotteryController.getMyLotteries { entries ->
+                        myEntry = entries.find { it.lotteryId == lotteryId }
+                    }
+                }
+
+                LaunchedEffect(campsiteId) {
+                    if (campsiteId.isNotBlank()) {
+                        entrantReservationController.getBookedDates(
+                            campsiteId = campsiteId,
+                            onSuccess = { ranges -> bookedNights = nightsFromRanges(ranges) },
+                            onFailure = { error -> Log.e("Reservation", "Failed to load booked dates", error) }
+                        )
+                    }
+                }
+
+                // wait until the lottery and campsite have loaded
+                if (lottery == null || campsite == null) {
+                    Text("Loading...", modifier = Modifier.padding(16.dp))
+                    return@composable
+                }
+
+                // show the booking screen
                 ReservationContent(
                     info = ReservationUiInfo(
-                        lotteryId = "sample-lottery-lakeside-camp",
-                        campsiteName = "Lakeside Camp",
-                        location = "Jasper, AB",
-                        bookingStart = LocalDate.of(2026, 12, 1),
-                        bookingEnd = LocalDate.of(2026, 12, 20),
-                        bookedDates = setOf(
-                            LocalDate.of(2026, 12, 5),
-                            LocalDate.of(2026, 12, 6),
-                            LocalDate.of(2026, 12, 12)
-                        ),
-                        reserved = false
+                        lotteryId = lottery.id,
+                        campsiteName = campsite.name,
+                        location = campsite.location,
+                        bookingStart = millisToLocalDate(lottery.bookingStart),
+                        bookingEnd = millisToLocalDate(lottery.bookingEnd),
+                        bookedDates = bookedNights,
+                        reserved = myEntry?.result == WaitlistResult.RESERVED
                     ),
                     message = message,
                     onBackClick = { navController.popBackStack() },
@@ -916,30 +951,46 @@ fun AppNavigation(
                             isSaving = true
                             message = ""
 
+                            val nights = ChronoUnit.DAYS.between(checkIn, checkOut)
+                            val entrantName = profileController.currentUser?.name ?: ""
+
                             entrantReservationController.createReservation(
-                                campsiteId = campsiteId,
+                                campsiteId = campsite.id,
                                 entrantId = currentUserId,
-                                entrantName = "Test Entrant",
+                                entrantName = entrantName,
                                 startDate = checkIn.toString(),
                                 endDate = checkOut.toString(),
                                 guests = 1,
-                                totalPrice = searchController.campsiteDetails(campsiteId)?.let {
-                                    it.price * ChronoUnit.DAYS.between(checkIn, checkOut)
-                                },
+                                totalPrice = campsite.price * nights,
                                 rulesAccepted = true,
                                 onSuccess = {
                                     isSaving = false
+                                    // mark the win as used so My Lotteries updates
+                                    lotteryController.markReserved(lottery)
                                     navController.popBackStack()
                                 },
                                 onFailure = { error ->
                                     isSaving = false
                                     message = error.message ?: "Reservation failed"
-                                    android.util.Log.e("ReservationDebug", "Creation failed", error)
+                                    Log.e("Reservation", "Creation failed", error)
                                 }
                             )
                         }
                     },
-                    onDecline = { navController.popBackStack() },
+                    onDecline = {
+                        // give the spot up
+                        val entryToDecline = myEntry
+                        if (entryToDecline == null) {
+                            navController.popBackStack()
+                        } else {
+                            val problem = lotteryController.declineWonLottery(lottery, entryToDecline)
+                            if (problem == null) {
+                                navController.popBackStack()
+                            } else {
+                                message = problem
+                            }
+                        }
+                    },
                     onGuidelinesClick = { navController.navigate(Routes.POLICIES) }
                 )
             }

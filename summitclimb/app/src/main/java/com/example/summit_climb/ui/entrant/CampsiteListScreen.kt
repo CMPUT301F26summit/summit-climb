@@ -799,6 +799,7 @@ object CampsiteListTags {
      *
      * @param campsiteId: ID of the campsite.
      * @return for example `"campsiteCard_sample-cedar-valley"`.
+     * @return for example `"campsiteCard_abc123"`.
      */
     fun campsiteCard(campsiteId: String): String {
         return "campsiteCard_$campsiteId"

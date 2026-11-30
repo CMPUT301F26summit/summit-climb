@@ -17,8 +17,8 @@ object Routes {
     /** The entrant's reservations.*/
     const val MY_RESERVATIONS = "entrantReservations"
 
-    /** The entrant's booking screen for a won lottery.*/
-    const val RESERVATION = "entrantReservation"
+    /** The entrant's booking screen for a won lottery. Use [reservation] to build it.*/
+    const val RESERVATION = "entrantReservation/{lotteryId}"
 
     /** The lotteries the entrant joined.*/
     const val MY_LOTTERIES = "entrantLotteries"
@@ -104,6 +104,13 @@ object Routes {
 
     const val CONVERSATION = "conversation/{campsiteId}/{recipientId}"
 
+
+    /**
+     * Route to the booking screen for a won lottery.
+     */
+    fun reservation(lotteryId: String): String {
+        return RESERVATION.replace("{lotteryId}", lotteryId)
+    }
 
     /**
      * Builds the route that opens one campsite's details.
