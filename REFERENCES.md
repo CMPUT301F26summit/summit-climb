@@ -25,18 +25,23 @@ Resources for the Summit Android app: icons, UI testing, and picking or loading 
 | 5 | [ActivityResultContracts.PickVisualMedia (API reference)](https://developer.android.com/reference/androidx/activity/result/contract/ActivityResultContracts.PickVisualMedia) | Android Developers |
 | 6 | [How to upload image from gallery in Android](https://stackoverflow.com/questions/9107900/how-to-upload-image-from-gallery-in-android) | Stack Overflow |
 
-## UML
-
-| # | Prompt | Source |
-|---|----------|--------|
-| 7 | Create mock uml for attached files (check response in doc) | Anthropic, PBC |
-
 ## Generative AI Disclosure
 
-OpenAI ChatGPT (https://chatgpt.com/) was used by Saba Karaman as a development resource throughout the project.
+Generative AI tools were used as development resources throughout this project. Every use is listed below, and all AI-generated output was reviewed, adapted where necessary, and tested before being incorporated.
 
-AI was primarily used for implementation assistance when encountering difficulties, troubleshooting errors, debugging, reviewing code, and refining UI functionality.
+### Tools Used
 
-AI was used more extensively for generating and refining automated unit and instrumented UI tests.
+| Tool | Provider | Used by | Purpose |
+|------|----------|---------|---------|
+| ChatGPT (https://chatgpt.com/) | OpenAI | Saba Karaman | Implementation assistance, troubleshooting errors, debugging, code review, refining UI functionality, and generating and refining automated unit and instrumented UI tests |
+| Claude (https://claude.ai/) | Anthropic, PBC | | Generating mock UML diagrams from project files |
 
-AI-generated code and suggestions were reviewed, adapted where necessary, and tested before being incorporated into the project. Relevant AI-assisted code is acknowledged through source-code citations.
+### Prompt Log
+
+| # | Prompt | Tool | Source |
+|---|--------|------|--------|
+| 7 | Create mock UML for attached files (check response in doc) | Claude | Anthropic, PBC |
+
+### Notes
+
+AI was used most heavily for generating and refining unit and instrumented UI tests. Relevant AI-assisted code is acknowledged through source-code citations.
