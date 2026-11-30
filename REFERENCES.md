@@ -24,3 +24,9 @@ Resources for the Summit Android app: icons, UI testing, and picking or loading 
 | 4 | [Load images (Compose quick guide)](https://developer.android.com/develop/ui/compose/quick-guides/content/load-images) | Android Developers |
 | 5 | [ActivityResultContracts.PickVisualMedia (API reference)](https://developer.android.com/reference/androidx/activity/result/contract/ActivityResultContracts.PickVisualMedia) | Android Developers |
 | 6 | [How to upload image from gallery in Android](https://stackoverflow.com/questions/9107900/how-to-upload-image-from-gallery-in-android) | Stack Overflow |
+
+## UML
+
+| # | Prompt | Source |
+|---|----------|--------|
+| 7 | Create mock uml for attached files (check response in doc) | Anthropic, PBC |
