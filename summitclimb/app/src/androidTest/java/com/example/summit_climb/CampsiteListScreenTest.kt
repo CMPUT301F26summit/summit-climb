@@ -270,6 +270,38 @@ class CampsiteListScreenTest {
             .assertDoesNotExist()
     }
 
+    // verifying tagging filter search
+    @Test
+    fun filter_by_tag() {
+        composeTestRule.setContent { CampsiteListForTest() }
+
+        // open filters
+        composeTestRule
+            .onNodeWithTag(CampsiteListTags.SEARCH_BOX)
+            .performClick()
+
+        // enter tag input
+        composeTestRule
+            .onNodeWithTag("tagInput")
+            .performTextInput("climbing")
+
+        // press search
+        composeTestRule
+            .onNodeWithTag(CampsiteListTags.SEARCH_BUTTON)
+            .performClick()
+
+        // verify only Cedar Valley (which has tag "climbing") is listed
+        composeTestRule
+            .onNodeWithText("Cedar Valley")
+            .assertExists()
+        composeTestRule
+            .onNodeWithText("Lakeside Camp")
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText("Summit Camp")
+            .assertDoesNotExist()
+    }
+
     @Test
     fun search_with_no_matches_shows_no_results_message() {
         composeTestRule.setContent { CampsiteListForTest() }
