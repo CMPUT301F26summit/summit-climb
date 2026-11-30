@@ -23,11 +23,13 @@ We tried to make the tests compatible with many devices, but it is difficult to 
 - Modern and sleek UI design (all designs are made on Figma and Canvas)
 ***
 ### Wiki Page 
-This wiki page contains everything you need to know about our app, including storyboards, planning, and more. Take a look for more details!
+This wiki page contains everything you need to know about our app, including storyboards, planning, and more. Take a look for more details!:
 
 [Summit Project wiki](https://github.com/CMPUT301F26summit/summit-climb/wiki)
 
-Our project planning board: [Summit Project Board](https://github.com/orgs/CMPUT301F26summit/projects/4)
+Our project planning board: 
+
+[Summit Project Board](https://github.com/orgs/CMPUT301F26summit/projects/4)
 ***
 ### License 
 
