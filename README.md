@@ -7,7 +7,6 @@ Welcome to Summit, a modern Android app for lottery-based campsite reservations.
 * [Features](#features)
 * [Wiki](#wiki-page) 
 * [License](#license)
-* [Generative AI Disclosure](#generative-ai-disclosure)
 ***
 
 ### Overview
